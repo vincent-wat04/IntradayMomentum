@@ -23,8 +23,9 @@
 | 16 | 研究链复盘检查(R2 禁运 3、R3a 简化跳过 4、R3b dur_rate 2、R3d k≡1 1) | `REVIEW_2026-10.md`、`studies/audit/review_checks.py` | L2 | 10 | R1/R4/R5 诊断(PSI 8、归因 2、单调性 8) | 是(判据写在脚本头) | 无新增策略;仅诊断 |
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
-| 19 | QQQ/TQQQ 高频 lead-lag(L1 固定网格 CCF、L2 Hayashi-Yoshida + block bootstrap、L2b 事后亚秒级细网格) | `PROPOSAL_tqqq_leadlag_exec.md` | 新:执行 | 2(L1 + L2 的 best-lag 判定格子) | L2b 亚秒级细网格(事后) | 是(脚本头) | 未发现 lead-lag;L3/L4 按预注册规则未触发 |
-| | **合计** | | | **≈ 407** | | | |
+| 19 | QQQ/TQQQ 高频 lead-lag(L1 固定网格 CCF、L2 Hayashi-Yoshida + block bootstrap、L2b 事后亚秒级细网格) | `PROPOSAL_tqqq_leadlag_exec.md` | 新:执行 | 2(L1 + L2 的 best-lag 判定格子) | L2b 亚秒级细网格(事后) | 是(脚本头) | 收益级未发现 lead-lag(层次错,见 round 2) |
+| 20 | QQQ/TQQQ lead-lag round 2 事件级交叉激发(R1 非参数互相关图 down/up、R2 全 2×2 核 Hawkes 自由+约束、R3 执行信息量 2 触发×4 τ) | `PROPOSAL_tqqq_leadlag_exec.md` §round2 | 新:执行/点过程 | 12(R1 2 + R2 2 + R3 8) | 对称/反对称拆解 | 是(脚本头 + oracle 自检) | E1:三视角一致指向 QQQ 事件级领先 TQQQ(逆 leverage-bias 方向,更可信),但 18 天样本无单项显著;执行信息 <1bp |
+| | **合计** | | | **≈ 419** | | | |
 *(本行与 Hawkes 崩溃研究(PR #7)的第 19 行并行开发自同一个 main 提交,两个 PR 合并时编号会冲突,留给仓库维护者在合并时重新编号——这不是本次研究能单方面解决的,如实记录。)*
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
