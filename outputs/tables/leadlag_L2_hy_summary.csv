@@ -1,0 +1,2 @@
+best_lag,best_corr,diff_vs_0,ci_lo,ci_hi,verdict
+0.0,0.013000300706005176,0.0,0.0,0.0,没有足够证据(CI 含 0 或落在噪声门槛内)
