@@ -24,6 +24,7 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | 订单流内生性 η→1 领先"拉升后崩盘"(HK 小票 L2,替换做错的 PR #7)—— H1 峰对齐 η crash vs held、H2 控 runup 增量预测、H3 峰后 η/派发 | `PROPOSAL_hawkes_endogeneity_crash.md` | 新:订单流点过程 | 3(H1/H2/H3)| 225 crash 情境峰对齐 | 是(脚本头 + svt 既有 η 口径)| E0/E1 否定:η 峰前不特异、控 runup 后无增量(ΔAUC −0.02)、峰后不特异崩塌;真正预测回撤的是 runup 本身 |
-| | **合计** | | | **≈ 408** | | | |
+| 20 | 双变量买/卖订单流 Hawkes 领先崩盘(谱半径 ρ + 买卖自激不对称 A;svt 原始 sweeps)—— H1b 峰前 ρ/A、H2b A 峰前后翻转、H3b 控 runup 增量 | `PROPOSAL_hawkes_endogeneity_crash.md` §round2 | 订单流点过程 | 6(H1b 2 + H2b 2 + H3b 2)| ρ 分布 | 是(脚本头 + svt fit_bivariate 口径)| 否定(未翻案):ρ 从不近 1、买→卖自激翻转不存在;仅 A 在控 runup 后 −12.6bp 勉强过 95%(1/6,贴 0,ΔR²0.0006,过不了家族校正),线索非证据 |
+| | **合计** | | | **≈ 414** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
