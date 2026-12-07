@@ -26,7 +26,8 @@
 | 19 | QQQ/TQQQ 高频 lead-lag(L1 固定网格 CCF、L2 Hayashi-Yoshida + block bootstrap、L2b 事后亚秒级细网格) | `PROPOSAL_tqqq_leadlag_exec.md` | 新:执行 | 2(L1 + L2 的 best-lag 判定格子) | L2b 亚秒级细网格(事后) | 是(脚本头) | 收益级未发现 lead-lag(层次错,见 round 2) |
 | 20 | QQQ/TQQQ lead-lag round 2 事件级交叉激发(R1 非参数互相关图 down/up、R2 全 2×2 核 Hawkes 自由+约束、R3 执行信息量 2 触发×4 τ) | `PROPOSAL_tqqq_leadlag_exec.md` §round2 | 新:执行/点过程 | 12(R1 2 + R2 2 + R3 8) | 对称/反对称拆解 | 是(脚本头 + oracle 自检) | E1:三视角一致指向 QQQ 事件级领先 TQQQ(逆 leverage-bias 方向,更可信),但 18 天样本无单项显著;执行信息 <1bp |
 | 21 | QQQ/TQQQ lead-lag round 3 能否成 alpha(R3e 执行择时 真实盘口 买卖×δ 3 档=6 格 + 随机安慰剂 + 家族校正、R3m 独立交易往返 PnL) | `PROPOSAL_tqqq_leadlag_exec.md` §round3 | 新:执行 | 7(R3e 6 + R3m 1) | 价差动态 | 是(脚本头) | monetizable 决定性为负(−4.6bp);informational 最优格 +0.2bp 过未校正 95% 但家族校正后 0/6 显著 => 无可落地 alpha |
-| | **合计** | | | **≈ 426** | | | |
+| 22 | QQQ OFI→TQQQ 盘口预测 + 相对价值(Q1 同期/预测 h∈{1,2,3,5}s 增量+方向、Q2 阈值 4 档可执行回测) | `PROPOSAL_tqqq_leadlag_exec.md` §round4 | 新:执行/微结构 | 10(Q1 6 + Q2 4) | 整合 OFI PCA | 是(脚本头 + dev/test) | Q1 YES:滞后 QQQ OFI 样本外增量预测 TQQQ 未来 mid(ΔR² 1.3%@1s,命中 54.2%,t=53),informational 亚 bp;Q2 NO:可执行净 PnL −0.3~−1.0bp(mid 错位是价差跳动),强套利成立 |
+| | **合计** | | | **≈ 436** | | | |
 *(本行与 Hawkes 崩溃研究(PR #7)的第 19 行并行开发自同一个 main 提交,两个 PR 合并时编号会冲突,留给仓库维护者在合并时重新编号——这不是本次研究能单方面解决的,如实记录。)*
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
