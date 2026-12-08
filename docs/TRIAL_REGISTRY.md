@@ -25,6 +25,7 @@
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | 订单流内生性 η→1 领先"拉升后崩盘"(HK 小票 L2,替换做错的 PR #7)—— H1 峰对齐 η crash vs held、H2 控 runup 增量预测、H3 峰后 η/派发 | `PROPOSAL_hawkes_endogeneity_crash.md` | 新:订单流点过程 | 3(H1/H2/H3)| 225 crash 情境峰对齐 | 是(脚本头 + svt 既有 η 口径)| E0/E1 否定:η 峰前不特异、控 runup 后无增量(ΔAUC −0.02)、峰后不特异崩塌;真正预测回撤的是 runup 本身 |
 | 20 | 双变量买/卖订单流 Hawkes 领先崩盘(谱半径 ρ + 买卖自激不对称 A;svt 原始 sweeps)—— H1b 峰前 ρ/A、H2b A 峰前后翻转、H3b 控 runup 增量 | `PROPOSAL_hawkes_endogeneity_crash.md` §round2 | 订单流点过程 | 6(H1b 2 + H2b 2 + H3b 2)| ρ 分布 | 是(脚本头 + svt fit_bivariate 口径)| 否定(未翻案):ρ 从不近 1、买→卖自激翻转不存在;仅 A 在控 runup 后 −12.6bp 勉强过 95%(1/6,贴 0,ΔR²0.0006,过不了家族校正),线索非证据 |
-| | **合计** | | | **≈ 414** | | | |
+| 21 | 双变量 η 比例/交叉事后探索(η_bb/η_bs、share_bb、log 比例、4 项、η_sb;峰前水平 + 控 runup 增量) | `PROPOSAL_hawkes_endogeneity_crash.md` §round2 事后 | 订单流点过程 | 10 | 峰对齐 4 项 η | 否(事后) | η_bb/η_bs 峰前不区分崩盘;'买自激主导度→回撤更深'弱线索(A/share/log 同向,ΔR²~0.001,过不了家族校正)=lead 非证据 |
+| | **合计** | | | **≈ 424** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
