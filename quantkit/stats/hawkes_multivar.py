@@ -120,7 +120,8 @@ def _bivar_full_negloglik(x, merged_t, merged_type, t_by_type, T, beta_bounds):
 
 def fit_bivar_hawkes_full(t0: np.ndarray, t1: np.ndarray, T: float,
                           x0: np.ndarray | None = None,
-                          beta_bounds: tuple[float, float] = (1e-4, 1e4)) -> BivarHawkesFull:
+                          beta_bounds: tuple[float, float] = (1e-4, 1e4),
+                          maxiter: int = 20000) -> BivarHawkesFull:
     """Full 2-D exponential Hawkes (10 params). Index 0 and 1 are the two event streams.
     n[i,j]/beta[i,j]: effect of stream j on stream i. Cross terms n[0,1] (1->0) and n[1,0] (0->1)
     with their own decays carry the lead-lag.
@@ -145,6 +146,6 @@ def fit_bivar_hawkes_full(t0: np.ndarray, t1: np.ndarray, T: float,
     res = optimize.minimize(_bivar_full_negloglik, x0,
                             args=(merged_t, merged_type, t_by_type, T, beta_bounds),
                             method="Nelder-Mead",
-                            options=dict(maxiter=20000, xatol=1e-7, fatol=1e-7))
+                            options=dict(maxiter=maxiter, xatol=1e-6, fatol=1e-6))
     mu = np.exp(res.x[0:2]); n = np.exp(res.x[2:6]).reshape(2, 2); beta = np.exp(res.x[6:10]).reshape(2, 2)
     return BivarHawkesFull(mu=mu, n=n, beta=beta, loglik=-res.fun, converged=bool(res.success))
