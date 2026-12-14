@@ -61,3 +61,34 @@
 
 ## 结论
 **部署的 CLEAN PPP 已近最优;本项目构造的全部微结构/HF/脆弱性/领先滞后/流因子,聚合到日频后无一能在其上显著加分(多重检验校正后)。** 这是对整条研究线的严格、诚实收尾。真·亚秒量(Hawkes η 内生性、扫单领先、盘口深度脆弱性)仅 18 天、无法进长 PPP;若要继续,唯一有希望的方向是**与宏观波动 regime 正交**的信号(beta_gap 是唯一候选)+ **向前累积真逐笔数据**后在更长样本上重估,而非再堆与波动同维的因子。
+
+
+---
+
+## 修正 2(2026-12):落到真正的 SOTA = v5,并对齐部署数字
+
+**此前错误**:(1) 用 v3①(leg1 + v3 Sleeve)当 SOTA,实际部署是 **v5**(`tearsheet_v5`):`组合 = c_t·f_t·w_t·r_QQQ − 成本 + c_t·ρ·f_t·Sleeve_v4`,Sleeve_v4 = 入场带 + **线性 PPP**(CLEAN+dur_rate,link='lin',用户强调的"linear")+ 风险匹配 c_t / 买力上限 f_t / ρ=1.5 combiner;(2) 把 CPI overlay 置 0,导致基线对不上部署。
+
+**数据源找回(按 `docs/PROPOSAL_macro_events.md` 的记载)**:econ 日历来自公开 GitHub 数据集 `hervenishim/-forex-economic-calendar`(`economic_calendar_2015_2025.csv`,格式即 `datetime,currency,event,impact,actual,forecast,previous,surprise`,13:30 UTC=8:30 ET)。下载即 `raw/econ_cal/ec.csv`:
+`curl -sSL https://raw.githubusercontent.com/hervenishim/-forex-economic-calendar/main/economic_calendar_2015_2025.csv -o $ETFT_DATA/raw/econ_cal/ec.csv`
+
+**复现对齐**:装回 ec.csv 后 `tearsheet_v5` 的 v4 OOS = **1.931**(文档 1.911,差 +0.02,在仓库自带 ±0.03 容差内;残差来自公开数据集共识值与原始 ec.csv 的细微差异)。部署 v5 基线(配置①):**全 19-26 Sharpe 2.260 / dev 1.706 / test 2.877**;②v5 2.327。
+
+### 在对齐后的 v5 上测全部因子(`studies/sota_v5_factors_study.py`;`outputs/tables/sota_v5_factors.csv`)
+因子进 v4/v5 Sleeve 的线性 PPP(CLEAN+dur_rate+因子),重建 Sleeve → 重算 kmax/f/c → 跑整条 v5。32 冻结配置,OOS2021-26 的 ΔSR + Romano–Wolf。
+
+整体策略 v5 绝对 Sharpe(基线全 2.260):
+| 方案 | 全19-26 | dev | test | ΔSR_oos | RW p |
+|---|---|---|---|---|---|
+| +rq_q | 2.315 | 1.829 | 2.829 | +0.070 | 0.94 |
+| +coupling_r2 | 2.314 | 1.785 | 2.864 | +0.086 | 0.91 |
+| +lsd14 / +lrv_q / +ofi_gap / +buy_frac_q / +resid_dn | 2.28~2.29 | | | +0.03~+0.05 | ≥0.97 |
+| **基线 v5①** | **2.260** | 1.706 | 2.877 | — | — |
+| +beta_gap | 2.236 | 1.690 | 2.838 | −0.011 | 1.00 |
+| [族]L 订单簿脆弱性 | 2.222 | | 2.689 | −0.033 | 1.00 |
+| +rsv_dn_t / +rsv_dn_q / +illiq_c_q | 2.12~2.13 | | | −0.21 | 1.00 |
+| [族]F buy/sell流 | 2.070 | | | −0.31 | 1.00 |
+| [族]V 已实现波动 | 2.054 | | | −0.35 | 1.00 |
+| [全部] | 2.040 | | | −0.34 | 1.00 |
+
+**判定(真·v5,对齐部署):无一过 显著+|ΔSR|≥0.15+RW。** 最好的也只是 2.260→~2.31(+0.05 全样本,RW p≈0.9,不显著)。**关键:`beta_gap` 在 v3 sigmoid-PPP 里曾 +0.14,到真 v5 线性-PPP 变成 −0.011** —— 说明那个"线索"是流水线特定的、不稳健;在部署口径下并不存在。订单簿脆弱性族 / 已实现波动族仍然伤害(拉到 2.05~2.22)。结论与之前一致、且现在是在**对齐部署的 v5** 上得到:部署 v5 已近最优,所有构造的微结构/HF/脆弱性/领先/流因子都不能稳健加分。
