@@ -25,6 +25,7 @@
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | HF 已实现波动因子改进 Sleeve 的 σ14 波动预测(HAR-RV 代入 e_vt) | `PROPOSAL_hf_vol_factors.md`、`studies/hf_vol_sleeve_impact.py` | L2 仓位 | 2(HAR 落地换估计量 + 敞口匹配,均 vs σ14) | 预测层 6 模型 QLIKE/R² + Stage2 vol-target 2 | 是(PROPOSAL + 脚本头) | 预测层成立(QLIKE−58%),策略层 ΔSharpe≈−0.12 含 0、门槛下 → 不替换 |
 | 20 | 交叉动态慢因子(QQQ↔TQQQ 残差脱钩/耦合/领先/反身 + 跨资产相关集中度,EWMA 慢因子) | `PROPOSAL_crossdyn_factors.md`、`studies/crossdyn_{factor,overlay}_study.py` | L0/L2 | 2(core vol 信号 预测HAR、预测HAR+sys,均 vs 部署 RV21) | H1 增量波动 ~72(12 因子×3 半衰期×2 horizon)+ H2 edge 24 + H3 反转 12 + 持续性 | 是(PROPOSAL + 脚本头) | 跨资产集中度方向一致但不显著(DM p=0.08~0.19);配对微因子无增量;H4 ΔSharpe≈0 → 无部署改进 |
-| | **合计** | | | **≈ 409** | | | |
+| 21 | 因子放进 PPP 仓位模型(逐腿 walk-forward)+ buy/sell 分侧去 scale | `PROPOSAL_crossdyn_factors.md` 续、`studies/crossdyn_ppp{,_betagap}_study.py` | L2 仓位 | 23(16 单因子 + 3 联合 + beta_gap 4 变体,均组合 ΔSR vs 7 特征 CLEAN) | 正交性 7 + beta_gap 分位机制 | 是(PROPOSAL + 脚本头) | PPP 里多因子由负转正(证实 e_vt 是错落点);无一过显著+门槛;beta_gap 方向稳健正交(ΔSR+0.14,临界不显著)→ 列为待确认线索 |
+| | **合计** | | | **≈ 432** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。

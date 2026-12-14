@@ -67,3 +67,23 @@ EWMA(半衰期 10d)把噪声日量变成慢因子:所有候选 lag1 自相关 0.
 - **但没有可部署的策略改进**:配对交叉动态微因子对波动无增量、对 Sleeve edge 仅极弱关系;唯一方向一致的跨资产集中度因子增量太小且不显著;策略级叠加 ΔSharpe≈0。
 - **可累积的唯一线索**:TQQQ 日内反身性(脆弱度)↑ → Sleeve 突破 edge ↓(方向对、量级弱),随 HF 数据累积再查。
 - **贯穿两任务的结论(对实盘最有用)**:在这套 vol-管理/vol-目标叠加里,**预测精度不映射到 Sharpe**——core(RV21)与 Sleeve(σ14)的迟钝已实现波动控制器都已近最优,不要用 HF/更准的预测替换它们。诚实负面,阻止了又一次看似合理却无益的实盘改动。
+
+---
+
+## 续(回应用户 2026-12):把因子放进 PPP 仓位模型 + buy/sell 分侧去 scale
+
+用户指出两点:(1) 不该把因子**全拿去替 σ14 定 e_vt**;正确落点是部署的 **PPP 参数化组合策略**(`k_leg=2σ(θᵀz)`,逐腿、walk-forward 重训,去掉它 OOS ΔSR −0.34),它抓的是特征的**联合、分腿**效应;(2) 对 flow 类因子应**分别算 buy/sell 并归一化去掉活动量 scale**。两点都对,已照做。
+
+### 新增 buy/sell 分侧、scale-free 因子(`microstructure_daily.buysell_factors` / `pair_resid_semivar`)
+之前只算了净 OFI(÷总量已去 scale),没暴露分侧。新增(全部占比/自相关,天然 scale-free):`buy_frac`(买方成交占比)、`rsv_dn_frac`(下行已实现半方差占比,up/down=buy/sell 的波动版,Patton-Sheppard)、`refl_up/refl_dn/refl_asym`(上/下行分侧自激)、残差的 `resid_dn_frac`/`resid_buyfrac`。
+
+### PPP 落点结果(`studies/crossdyn_ppp_study.py`、`crossdyn_ppp_betagap.py`;`outputs/tables/crossdyn_ppp.csv`)
+实盘 v3① 口径(30 相位缓存重建腿,**CPI overlay=0**:缺 ec.csv,两臂共用、对增量 ΔSR 无影响),把候选因子(EWMA hl=10 慢因子、因果)加进 X,`P.wf(CLEAN+因子)` 逐腿重训,组合层 ΔSharpe vs 7 特征 CLEAN 基线(OOS 2021–26,block-boot CI)。
+- **相比 e_vt,PPP 里多个因子由负转正**——证实用户说的"e_vt 是错的落点"。但 19 路单/联合扫描中**没有一个同时过显著 + |ΔSR|≥0.15 门槛**。
+- 负面:`rsv_dn_q −0.147`、`resid_rv −0.110`、`rsv_dn_t −0.109`、`sys −0.045`(跨资产集中度预测波动最好、做仓位反而最差——又一次"预测≠Sharpe");联合集全负(小 λ 过拟合)。
+- **唯一稳健正向线索 = `beta_gap`(|β−3|,QQQ↔TQQQ 耦合破裂)**:ΔSR **+0.14**,**dev +0.145 / test +0.137 同为正**;5 种定义(EWMA 5/10/20、shift1、MA5)**全为正**(+0.08~+0.14),**两腿系数一致为负**(−0.3~−1.1)=耦合破裂→**同时缩多空两腿、整体降风险**;与 CLEAN 特征基本正交(最大仅与 lvix_z +0.34)。
+  - **但统计上临界**:仅 hl=20 变体 CI 下界 >0(+0.004,且该版 dev 弱);hl=10(dev/test 最均衡)CI 含 0;分位机制非单调(第 3、5 分位单位 SR 低)。族内多重检验下**未达确认**。
+
+### 判定(PPP 续)
+- **机制对、落点对、但仍无确认级可部署改进**。`beta_gap`(TQQQ 相对 3×QQQ 脱钩 = LETF 应力/流动性 → 降 Sleeve 风险)是**方向稳健、正交、经济自洽的真线索**,值得单独预注册做**确认性**检验(固定 hl、固定判据、只此一个假设),而非埋在 19 路扫描里。
+- buy/sell 分侧因子构造已补齐;分腿系数合理(如 `buy_frac_q` 空腿 −0.67:买盘越强→缩空腿),但净增益不显著。

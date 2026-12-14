@@ -191,3 +191,69 @@ def ewma_lag(s: pd.Series, halflife: float) -> pd.Series:
 def autocorr(s: pd.Series, lag: int = 1) -> float:
     s = s.dropna()
     return float(s.autocorr(lag)) if len(s) > lag + 5 else np.nan
+
+
+# --------------------------------------------------------------------------- buy/sell 分解 + 去 scale
+def buysell_factors(sym: str) -> pd.DataFrame:
+    """把当日分钟流**分别**算 buy / sell 两侧,再归一化**去掉活动量 scale**,只留不对称信息。
+    - buy_frac   = Σvol[r>0] / Σvol[r≠0]           买方成交占比 ∈[0,1](净 OFI 的分侧版,去 scale)
+    - rsv_dn_frac= Σr²[r<0] / Σr²[r≠0]            下行已实现半方差占比 ∈[0,1](up/down=buy/sell 的波动版;
+                   Patton-Sheppard:下行方差更有持续性/信息)——比净量更干净的不对称度量
+    - refl_up/refl_dn = 上行/下行 bar 的 lag1 自激(把 r 的正/负部分单独取 AR(1),天内)——分侧反身性
+    - refl_asym = refl_dn − refl_up                下行比上行更自激多少(脆弱的方向性)
+    自相关、占比天然 scale-free;不受当日总成交/总波动水平影响。"""
+    lr = minute_panel(sym); v = minute_volume(sym).reindex_like(lr)
+    r = lr.to_numpy(); vol = v.to_numpy()
+    n = len(lr)
+    buy_frac = np.full(n, np.nan); rsv_dn = np.full(n, np.nan)
+    refl_up = np.full(n, np.nan); refl_dn = np.full(n, np.nan)
+    for i in range(n):
+        ri = r[i]; vi = vol[i]; m = np.isfinite(ri)
+        ri = ri[m]; vi = vi[m] if vi.shape == m.shape else vi[:len(m)][m]
+        if len(ri) < 30:
+            continue
+        up, dn = ri > 0, ri < 0
+        vtot = vi[up].sum() + vi[dn].sum()
+        if vtot > 0:
+            buy_frac[i] = vi[up].sum() / vtot
+        e_up, e_dn = np.sum(ri[up] ** 2), np.sum(ri[dn] ** 2)
+        if e_up + e_dn > 0:
+            rsv_dn[i] = e_dn / (e_up + e_dn)
+        pu = np.where(up, ri, 0.0); pd_ = np.where(dn, ri, 0.0)   # 正/负部分
+        refl_up[i] = _ac1(pu); refl_dn[i] = _ac1(pd_)
+    df = pd.DataFrame(index=lr.index)
+    df["buy_frac"] = buy_frac
+    df["rsv_dn_frac"] = rsv_dn
+    df["refl_up"] = refl_up; df["refl_dn"] = refl_dn
+    df["refl_asym"] = refl_dn - refl_up
+    return df
+
+
+def _ac1(x):
+    x = np.asarray(x, float)
+    a, b = x[1:], x[:-1]
+    if a.std() == 0 or b.std() == 0 or len(a) < 10:
+        return np.nan
+    return float(np.corrcoef(a, b)[0, 1])
+
+
+def pair_resid_semivar(base: str = "QQQ", letf: str = "TQQQ", lev: float = 3.0) -> pd.DataFrame:
+    """LETF 残差 e=r_letf−lev·r_base 的 up/down 分解(buy/sell 版的残差脱钩,去 scale):
+    - resid_dn_frac = Σe²[e<0]/Σe²              残差向下(TQQQ 相对 3×QQQ 偏弱)的占比 ∈[0,1]
+    - resid_buyfrac = Σ|e|[e>0]/Σ|e|            残差向上(TQQQ 相对偏强)的占比
+    占比去掉了残差总强度(resid_rv)的 scale,只留方向性。"""
+    rb = minute_panel(base); rl = minute_panel(letf)
+    days = rb.index.intersection(rl.index); cols = rb.columns.intersection(rl.columns)
+    E = (rl.loc[days, cols].to_numpy() - lev * rb.loc[days, cols].to_numpy())
+    n = len(days); dn = np.full(n, np.nan); bf = np.full(n, np.nan)
+    for i in range(n):
+        e = E[i]; e = e[np.isfinite(e)]
+        if len(e) < 30:
+            continue
+        s2 = np.sum(e ** 2)
+        if s2 > 0:
+            dn[i] = np.sum(e[e < 0] ** 2) / s2
+        a = np.abs(e).sum()
+        if a > 0:
+            bf[i] = np.abs(e[e > 0]).sum() / a
+    return pd.DataFrame({"resid_dn_frac": dn, "resid_buyfrac": bf}, index=days)
