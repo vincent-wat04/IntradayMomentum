@@ -24,6 +24,7 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | HF 已实现波动因子改进 Sleeve 的 σ14 波动预测(HAR-RV 代入 e_vt) | `PROPOSAL_hf_vol_factors.md`、`studies/hf_vol_sleeve_impact.py` | L2 仓位 | 2(HAR 落地换估计量 + 敞口匹配,均 vs σ14) | 预测层 6 模型 QLIKE/R² + Stage2 vol-target 2 | 是(PROPOSAL + 脚本头) | 预测层成立(QLIKE−58%),策略层 ΔSharpe≈−0.12 含 0、门槛下 → 不替换 |
-| | **合计** | | | **≈ 407** | | | |
+| 20 | 交叉动态慢因子(QQQ↔TQQQ 残差脱钩/耦合/领先/反身 + 跨资产相关集中度,EWMA 慢因子) | `PROPOSAL_crossdyn_factors.md`、`studies/crossdyn_{factor,overlay}_study.py` | L0/L2 | 2(core vol 信号 预测HAR、预测HAR+sys,均 vs 部署 RV21) | H1 增量波动 ~72(12 因子×3 半衰期×2 horizon)+ H2 edge 24 + H3 反转 12 + 持续性 | 是(PROPOSAL + 脚本头) | 跨资产集中度方向一致但不显著(DM p=0.08~0.19);配对微因子无增量;H4 ΔSharpe≈0 → 无部署改进 |
+| | **合计** | | | **≈ 409** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。

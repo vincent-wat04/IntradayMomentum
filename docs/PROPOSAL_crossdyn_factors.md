@@ -36,4 +36,34 @@
 **先验排序**(避免大海捞针):H1(脆弱度→波动)最有理论支撑,优先;H4 仅在 H1/H2 成立时做。
 
 ## 产出
-`quantkit/stats/microstructure_daily.py`、`studies/crossdyn_factor_study.py`(持续性 + 增量波动 + H1–H3)、`studies/crossdyn_overlay_study.py`(H4)、`studies/crossdyn_proxy_validation.py`(18 天)。草稿 PR。
+`quantkit/stats/microstructure_daily.py`、`studies/crossdyn_factor_study.py`(持续性 + 增量波动 + H1–H3)、`studies/crossdyn_overlay_study.py`(H1 显著性 + H2 + H4)、`studies/crossdyn_proxy_validation.py`(18 天)。草稿 PR #11。
+
+---
+
+## 结果(2026-12)
+
+### 构造成立:慢衰减达标
+EWMA(半衰期 10d)把噪声日量变成慢因子:所有候选 lag1 自相关 0.96–0.997、lag10 仍 0.65–0.92(`crossdyn_factor_study` 持续性表)。跨资产集中度(sys_lam1/meancorr/pr)连原始日量都已持续(ac1≈0.71)。**"聚合后、衰减周期长"的要求达到。**
+
+### 预测层(H1/H3):配对微因子无用;跨资产集中度"有方向但不显著"
+`outputs/tables/crossdyn_h1_{y1,y5}.csv`。控制集 = HAR-RV + log-VXN + RV21pct(OOS 2021–,walk-forward,embargo 5),本身已 R²(logRV)≈0.546(次日)/0.528(5 日)。
+- **跨资产相关集中度**是唯一正向、跨 3 因子×3 半衰期×双 horizon **一致**为正的增量项:次日 ΔR²≈+0.6%、5 日 ΔR²≈+2.5%,QLIKE 同向改善。**但显著性不足**(block-bootstrap ΔMSE 95% CI 均含 0;DM:次日 t=1.32 p=0.19,5 日 t=1.75 p=0.08)。判为**"方向一致、量级很小、本样本证不实"**。经济含义合理:realized 相关 regime 带 VXN 之外的前瞻波动信息,但增量太小。
+- **QQQ↔TQQQ 配对微因子**(残差脱钩 resid_rv、耦合 β_gap、领先 leadlag、反身 refl、OFI 缺口)对次日/5 日 RV **无增量或为负**,尤其长半衰期更差。
+- **H3 残差/流漂移→次日反转**:空,|IC|≤0.04(ofi_gap 微弱反向 −0.042,过小)。
+
+### 策略层(H2/H4):无改进,并再证任务1教训
+- **H2 因子→Sleeve 单位敞口 edge**:全弱(|IC|≤0.055)。最一致的是 **TQQQ 反身性 refl_abs_letf → Sleeve edge 更差**(IC −0.031~−0.055,q5−q1≈−8~−11bp;方向经济上对:TQQQ 日内越自激/越反复,突破延续越差),但量级太小不足独立行动。
+- **H4 core vol-management 叠加**(`crossdyn_overlay_study`,QQQ core,OOS 2021–):
+  | 波动信号 | Sharpe | 年化 | MDD |
+  |---|---|---|---|
+  | 部署 RV21 百分位 | **+0.851** | +17.4% | −29.7% |
+  | 预测 HAR | +0.675 | +13.8% | −30.7% |
+  | 预测 HAR+sys | +0.668 | +13.7% | −31.2% |
+  - 加 sys 因子:ΔSharpe=**−0.007**(CI[−0.014,−0.001],统计显著但量级为零、门槛下)=无改进。
+  - **关键**:把部署的 RV21 百分位换成"更准的" HAR 预测,core 反而变差(0.851→0.675,ΔSharpe −0.18,显著)。**这正是任务1的教训在 core leg 上重现:更准的波动预测≠更好的波动管理**;部署的迟钝 RV21 百分位已近最优。
+
+## 最终判定(任务2)
+- **慢因子构造方法成立**(满足聚合+长衰减),且产出可复用的库 + 已补齐的 TQQQ 长历史。
+- **但没有可部署的策略改进**:配对交叉动态微因子对波动无增量、对 Sleeve edge 仅极弱关系;唯一方向一致的跨资产集中度因子增量太小且不显著;策略级叠加 ΔSharpe≈0。
+- **可累积的唯一线索**:TQQQ 日内反身性(脆弱度)↑ → Sleeve 突破 edge ↓(方向对、量级弱),随 HF 数据累积再查。
+- **贯穿两任务的结论(对实盘最有用)**:在这套 vol-管理/vol-目标叠加里,**预测精度不映射到 Sharpe**——core(RV21)与 Sleeve(σ14)的迟钝已实现波动控制器都已近最优,不要用 HF/更准的预测替换它们。诚实负面,阻止了又一次看似合理却无益的实盘改动。
