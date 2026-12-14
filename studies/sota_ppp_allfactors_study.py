@@ -116,24 +116,29 @@ def main():
     srv = lambda x: x.mean() / x.std() * np.sqrt(252)
     sr_rows = lambda x: np.array([srv(x[r]) for r in BI])
     refb = sr_rows(ref); srB = srv(ref)
-    print(f"[B 基线 CLEAN] 组合 OOS Sharpe={srB:.3f}(CPI overlay=0);λ*={lamB}\n配置数={len(jobs)}", flush=True)
+    dmask = yrs[oi] <= 2022; tmask = yrs[oi] >= 2023
+    srB_dev, srB_test = srv(ref[dmask]), srv(ref[tmask])
+    print(f"[B 基线 CLEAN(7特征)] 整体策略组合 Sharpe:全OOS={srB:.3f} dev(21-22)={srB_dev:.3f} test(23-26)={srB_test:.3f}"
+          f"\n  (注:CPI overlay=0,缺 ec.csv;部署含 overlay 约再 +0.3~0.4,对各方案是共同的加性项)\n配置数={len(jobs)}", flush=True)
 
     rows, deltas, boots, coefmap = [], {}, {}, {}
     for i, (nm, cols) in enumerate(jobs.items()):
         k, co, lam = P.wf(X, Ls, Ss, Es, sel, days, P.CLEAN + cols)
         x = (leg1 + v3(k)).to_numpy()[oi]; dsr = srv(x) - srB; db = sr_rows(x) - refb
         deltas[nm], boots[nm] = dsr, db
-        dev = srv(x[yrs[oi] <= 2022]) - srv(ref[yrs[oi] <= 2022]); test = srv(x[yrs[oi] >= 2023]) - srv(ref[yrs[oi] >= 2023])
+        SR, SRd, SRt = srv(x), srv(x[dmask]), srv(x[tmask])
         coefmap[nm] = {c: (co[co.腿 == "long"][c].mean(), co[co.腿 == "short"][c].mean()) for c in cols}
-        rows.append(dict(方案=nm, ΔSR=dsr, lo=np.percentile(db, 2.5), hi=np.percentile(db, 97.5),
-                         dev=dev, test=test, 同号=bool(dsr > 0 and dev > 0 and test > 0)))
+        rows.append(dict(方案=nm, 组合SR=SR, SR_dev=SRd, SR_test=SRt, ΔSR=dsr,
+                         lo=np.percentile(db, 2.5), hi=np.percentile(db, 97.5),
+                         同号=bool(dsr > 0 and SRd - srB_dev > 0 and SRt - srB_test > 0)))
         if (i + 1) % 8 == 0:
             print(f"  ...{i+1}/{len(jobs)} {time.time()-t0:.0f}s", flush=True)
 
     cen = np.column_stack([boots[n] - deltas[n] for n in jobs]); mx = cen.max(axis=1)
     R = pd.DataFrame(rows); R["p_RW"] = [float(np.mean(mx >= deltas[n])) for n in jobs]
-    R = R.sort_values("ΔSR", ascending=False)
-    print("\n=== 组合层 ΔSharpe vs CLEAN(OOS 2021–26;块自助 L=10×2000;p_RW=Romano-Wolf 族内)===")
+    R = R.sort_values("组合SR", ascending=False)
+    print(f"\n=== 整体策略(QQQ core + v3 Sleeve)组合 Sharpe,加入各因子后(OOS 2021–26;CPI overlay=0;B={srB:.3f})===")
+    print("（组合SR=整体策略绝对 Sharpe;ΔSR=相对 B;块自助 L=10×2000;p_RW=Romano-Wolf 族内）")
     print(R.to_string(index=False))
     win = R[(R.lo > 0) & (R.ΔSR >= 0.15) & (R.p_RW < 0.05)]
     print(f"\n过全部判据(ΔSR≥0.15 且 CI 下界>0 且 RW p<0.05)的:{list(win.方案) if len(win) else '无'}")
