@@ -54,7 +54,7 @@ export ETFT_DATA=/path/to/data       # 内含 raw/min1、raw/yahoo、raw/cboe ..
 | 动量因子等 | `raw/french/*.csv` | Ken French 数据库 | `fetch.fetch_french(name)` |
 | DIX / GEX | `raw/squeeze_dix_gex.parquet` | SqueezeMetrics | `fetch.fetch_squeezemetrics()` |
 | 1 分钟 bar | `raw/min1/*.csv` | moomoo OpenD(服务器 `/opt/etf_timing_data/min1`) | `fetch.fetch_moomoo_min1`(**沙箱里没有 OpenD,未实测**)或从服务器拷贝 |
-| 经济日历 | `raw/econ_cal/ec.csv` | 无公开源的复现脚本 | 沿用现有文件 |
+| 经济日历 | `raw/econ_cal/ec.csv` | `quantkit.data.fetch.fetch_econ_calendar`（公开 GitHub `hervenishim/-forex-economic-calendar`，覆盖至 2025） | 实盘另接实时共识源 |
 | 逐笔 + 10 档盘口 | `mdrec/data/<日期>/` | 服务器上的 mdrec 记录器(`IntradayMomentumLive` 的 `feat/mdrec-recorder`) | 从服务器下载 |
 
 一次性刷新所有有公开源的数据(约 5 秒):
