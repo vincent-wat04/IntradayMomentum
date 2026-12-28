@@ -1,5 +1,9 @@
 # REPORT — 完整 v5 信号映射到 QQQ 0DTE（纠正独立breakout测试）
 
+## 结果更新（2026-12，ThetaData Value历史NBBO）
+
+本报告中的32日optrec pilot已被更长历史、真实Moomoo non-US费用和**无exit-survivorship过滤**的 `REPORT_THETADATA_VALUE_0DTE.md` 超越。此前ITM70 pilot正向只代表小样本机制，不能作为候选。Theta replay（368 v5 0DTE日期）显示ITM/OTM/vertical三种无条件替换在完整v5组合均显著变差；两轮P-vs-Q cheapness MC也无排序能力。当前期权结论：不接入v5，不开shadow。
+
 ## 纠正
 此前 `option_0dte_breakout_study.py` 测了外部文章式的首次 paper-band breakout，不能回答“我们的 v5 edge 能否用期权执行”。该结果保留为外部机制对照，但不再作为项目结论。
 
