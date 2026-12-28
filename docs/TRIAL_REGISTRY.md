@@ -29,6 +29,7 @@
 | 22 | corrected/PIT v5 单一简化challenger(mean14+CLEAN) | `PROPOSAL_strategy_optimization_next.md`、`v5_simplified_challenger.py` | L2/组合 | 1 | — | 是(单候选,无2×2网格) | SR 2.204→2.093,Δ−0.111,虽MDD改善但不替换 |
 | 23 | **完整v5 signal→QQQ 0DTE执行替换**(EXACT/NOSTOP×ITM/ATM/OTM) | `PROPOSAL_0dte_v5_execution.md`、`option_v5_signal_study.py` | L2执行载体 | 6 | 1%风险归一化、相对同signal TQQQ、集中度 | 是(纠正落点后冻结) | 正向pilot:n=15,ITM70均+$565/中位+$497，优于同风险现货+$835/笔但CI跨0；只做≥200笔shadow |
 | 24 | corrected/PIT v5 30检查相位 + expanding phase选择/plateau/uniform | `PROPOSAL_spectral_phase_timing.md`、`v5_phase_rank_study.py` | L2时点/组合 | 33(30 offset+3政策) | 5频率phase-lock/coherence、真aggressor flow 26日 | 是(频率/政策冻结) | live phase0为30中第1(OOS SR2.366),但vs uniform CI跨0；walk-forward选相位仅2.057；谱phase不预测后续价格→不优化历史winner |
+| 25 | 谱方向订单连续性机制pilot（真实BUY−SELL flow） | `PROPOSAL_spectral_directional_continuity.md`、`spectral_flow_continuity_pilot.py` | L2 entry/holding机制 | 0（不做经济配置） | 447相位entry/17日；1/5/30m、day-cluster、LOO | 是（分数/周期/目标冻结） | 30m关系正但daily high-low不显著，tick日不足；冻结定义后等≥150日再做唯一经济检验 |
 | | **合计** | | | **≈ 466** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。

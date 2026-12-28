@@ -12,15 +12,15 @@
 
 外部文章式单独breakout的主检验ITM/ATM/OTM均为负；这只说明不能照搬文章，不回答我们的v5。完整纠正见 `REPORT_0dte_v5_execution.md`。
 
-## 3. 全策略审计：找到达到历史门槛的执行改进
+## 3. 全策略审计：大资金执行容量结果（不适用于当前小账户）
 
 14个完整TQQQ十档盘口日。10k一次性订单平均IS $0.01663/股、P95 $0.05529、完整成交95%；**2k/child、每1秒**降到平均$0.00797、P95 $0.04783、完整成交100%，配对改善−$0.00866/股 [−$0.01106,−$0.00664]。
 
-映射实际corrected/PIT v5：固定$0.005回测SR 2.204；实测one-shot 2.013；2k/1秒 2.166。动态执行相对one-shot **ΔSharpe +0.153 [0.118,0.194]，年化收益恢复约344bp**。需20日shadow，不直接上线。
+映射实际corrected/PIT v5：固定$0.005回测SR 2.204；实测one-shot 2.013；2k/1秒 2.166。动态执行相对one-shot **ΔSharpe +0.153 [0.118,0.194]，年化收益恢复约344bp**。这是针对约5k–20k股母单的容量研究。**用户确认当前资金量小，实际订单不需要拆分，因此不做20日shadow、不改当前执行。** 另：该Sharpe映射仍使用研究中的通用$0.0045/股佣金，需按Moomoo账户地区/真实trade confirmation重新校准后才可作净收益结论。
 
 唯一冻结简化challenger（paper mean14+CLEAN）SR 2.093 vs current 2.204，Δ−0.111，虽MDD改善但不替换。
 
 ## 4. 下一步
-1. 2k/1秒marketable-limit shadow executor：20交易日，硬deadline 30秒；>12k暂回退。
+1. **不做当前账户的child-order拆分**；仅在资金扩大到单笔接近2k TQQQ股后，按实际账户费用重新启用容量研究。
 2. 完整v5信号+ITM70 0DTE shadow，累计≥200笔；当前不改v5。
 3. mdrec≥150 session后，用真aggressor/OFI/depth冻结复测duration filter和post-entry exit。

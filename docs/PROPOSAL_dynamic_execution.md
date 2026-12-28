@@ -2,7 +2,11 @@
 
 状态：**预注册**。脚本 `studies/hf_dynamic_execution.py`。
 
-## 动机
+## 适用范围修正（2026-12）
+
+用户确认当前资金量小，单笔 TQQQ 量远低于十档深度与2k child阈值。因而本研究的2k/1秒结果仅是**未来容量/大资金 playbook**，不作为当前实盘或shadow候选；小资金应保持一次性、可成交limit执行，以避免无意义的1秒延迟和额外订单复杂度。历史 `v5_execution_impact.py` 的Sharpe映射也使用了通用 `$0.0045/股` 佣金假设，未按账户地区的Moomoo固定最低收费/平台费校准，不能作为当前净收益结论。
+
+## 原动机
 v5 的典型 TQQQ 订单约 7–10k 股，而既有 `hf_exec_cost.py` 只做单个静态盘口的一次性 walk；它显示 2k 股以下现有 $0.005/股半价差假设较可靠，较大单会吃多档。尚未检验的是真实盘口随时间补单后，把母单拆成 ≤2k 股 child orders 能否降低 implementation shortfall。
 
 ## 数据/规则

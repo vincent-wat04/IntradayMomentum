@@ -22,6 +22,6 @@ FFA-P 使用已更新至2026-12-24的 Yahoo daily high/low，严格按现行 `ff
 ## 固定执行比较
 1. **EXACT**：每个 v5 entry 买对应 call/put；每个 v5 stop/reversal/15:40 exit 同步卖出，检验纯执行替换。
 2. **NOSTOP**：只用当天首个 v5 entry 的方向，期权不跟随价格止损，持有至15:30；检验有限损失/convexity 是否能修复“先止损后趋势”。
-3. 合约：ITM |delta|≈0.70、ATM≈0.50、OTM≈0.30；ask买、bid卖、$0.65/张/边；相对价差≤25%。权利金基础风险预算采用 v5 的 tail-risk 刻度：`0.5σ × e_vt ≈ 1%`，在 $500k CAPITAL_BASE 下为 **$5,000/笔**；PPP 与 `cρf` 只作同比例缩放。收益同时除以实际投入权利金，并与同一 v5 trade 的1%风险归一化现货/TQQQ收益比较。
+3. 合约：ITM |delta|≈0.70、ATM≈0.50、OTM≈0.30；ask买、bid卖；相对价差≤25%。此前 `$0.65/张/边` 只是占位，Moomoo账户地区/真实fee confirmation未确认，故不作为净edge结论；见 `docs/MOOMOO_COST_CALIBRATION.md`。权利金基础风险预算采用 v5 的 tail-risk 刻度：`0.5σ × e_vt ≈ 1%`，在 $500k CAPITAL_BASE 下为 **$5,000/笔**；PPP 与 `cρf` 只作同比例缩放。收益同时除以实际投入权利金，并与同一 v5 trade 的1%风险归一化现货/TQQQ收益比较。
 
 主判据仍是 pilot：当前约32日期，不足证明edge。只有至少200笔、ask→bid后均值CI下界>0、三结构校正显著，才可进入v5长期候选。NOSTOP若优于EXACT，只能说明期权改变exit payoff，不能归因于新方向alpha。
