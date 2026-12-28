@@ -32,7 +32,7 @@
 | 25 | 谱方向订单连续性机制pilot（真实BUY−SELL flow） | `PROPOSAL_spectral_directional_continuity.md`、`spectral_flow_continuity_pilot.py` | L2 entry/holding机制 | 0（不做经济配置） | 447相位entry/17日；1/5/30m、day-cluster、LOO | 是（分数/周期/目标冻结） | 30m关系正但daily high-low不显著，tick日不足；冻结定义后等≥150日再做唯一经济检验 |
 | 26 | broker成本情景：Moomoo非美 vs IBKR fixed | `v5_broker_cost_grid.py`、`REPORT_BROKER_COST_SCENARIOS.md` | 执行/组合 | 0（非策略配置） | 6资本量×2 broker情景 | 费率公式冻结；待statement校准 | 非美Moomoo最低费/平台/结算费使小账户拖累严重；IBKR fixed成本较低；不拆单 |
 | 27 | ThetaData Value完整历史0DTE：v5 signal执行替换+两轮cheapness MC | `REPORT_THETADATA_VALUE_0DTE.md`、`thetadata_v5_{structure_replay,structure_portfolio,empirical_mc,ridge_mc}.py` | L2执行载体/组合 | 3结构 + 2 MC（预先固定结构；MC为机制迭代） | 368日期/404 v5 trades/5.3m NBBO rows | 结构冻结；MC0→MC1根因迭代 | 取消exit-survivorship后ITM/OTM/vertical全部使v5显著变差；MC0/MC1均不能识别cheap OTM→不接入、不shadow |
-| 28 | total-vol估计器替换v5 Sleeve sizing/tail：YZ14、RVON14、HAR-RVON | `PROPOSAL_v5_vol_estimator.md`、`v5_vol_estimator_study.py` | L2风险/组合 | 9(3估计器×SIZE/TAIL/BOTH) | phase0次级、tail exit/MOC机制 | 是(估计器/14日/三channel冻结) | BOTH均不通过；HAR sizing/BOTH伤害凸性；**HAR仅tail** ΔSR+0.149 [−0.028,+0.354],MDD改善，列forward线索不升级 |
+| 28 | total-vol估计器替换v5 Sleeve sizing/tail：YZ14、RVON14、HAR-RVON | `PROPOSAL_v5_vol_estimator.md`、`v5_vol_estimator_study.py` | L2风险/组合 | 9(3估计器×SIZE/TAIL/BOTH) | phase0次级、tail exit/MOC机制 | 是(估计器/14日/三channel冻结) | BOTH均不通过；HAR sizing/BOTH伤害凸性；**HAR仅tail** 部署全日ΔSR+0.135 [−0.023,+0.309],MDD改善，列forward线索不升级 |
 | | **合计** | | | **≈ 480** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。

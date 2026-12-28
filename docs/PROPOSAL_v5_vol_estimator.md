@@ -24,7 +24,7 @@
 每个配置新跑30 phase current s3 entry、FOMC late path、FFA skip、corrected 15:40 half-spread；按候选腿重新训练 `CLEAN+dur_rate` linear PPP；进入 `pit_cap=True` corrected v5。特征中的原sigma14归一仍保留，避免把PPP特征体系也同时改掉。
 
 ## 报告与判据
-- 主指标：整体corrected/PIT v5 OOS 2021–26 Sharpe、dev/test、CAGR、MDD、CVaR；相对C2C14配对10日block-bootstrap CI。
+- 主指标：**部署全交易日**整体corrected/PIT v5 OOS 2021–26 Sharpe、dev/test、CAGR、MDD、CVaR；QQQ core周一照常保留，Sleeve按规则周一为0。另报PPP eligible-day（周二至周五且特征完整）仅作机制诊断，不得标成整体策略Sharpe。相对C2C14配对10日block-bootstrap CI。
 - 机制：平均`e_vt`、tail-stop次数、持有至15:40比例、top5%利润集中度。
 - 主族为3个`BOTH`候选，Holm/Romano–Wolf校正；SIZE/TAIL仅诊断。
 - 通过：ΔSharpe≥0.15、CI下界>0、dev/test同正、MDD/CVaR不劣；否则保留C2C14。
