@@ -24,9 +24,10 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | 谱成交量模型:历史 Fourier profile + 当前日振幅/相位外推 | `PROPOSAL_spectral_volume_noise.md`、`spectral_volume_{study,iter2}.py` | L2 volume adjustment | 0 | 2 种预测器×QQQ/TQQQ×dev/test；band-out continuation | 是 + 方法迭代 | tick 确有约3–5分钟周期但仅解释~0.7%;两种谱预测均显著差于season20，延续dev/test翻号→不进策略 |
-| 20 | 真实 0DTE breakout pilot(ITM/ATM/OTM) | `PROPOSAL_0dte_breakout_overlay.md`、`option_0dte_breakout_{study,iter2}.py` | L2执行/凸性overlay | 15(主3 + 事后2信号×3结构×2退出) | spread 3档、straddle hurdle、集中度 | 主3预注册；其余事后根因迭代 | 主检验全负；修正过滤后ATM pilot正但n=15且CI跨0→只做前向shadow |
+| 20 | 外部文章0DTE breakout对照(ITM/ATM/OTM) | `PROPOSAL_0dte_breakout_overlay.md`、`option_0dte_breakout_{study,iter2}.py` | 外部机制对照 | 15(主3 + 事后2信号×3结构×2退出) | spread 3档、straddle hurdle、集中度 | 主3预注册；其余事后 | **落点错误，已被#23取代**；只能说明不能照搬外部文章 |
 | 21 | TQQQ child-order 动态执行(10/20秒→根因迭代1/2/5秒) | `PROPOSAL_dynamic_execution.md`、`hf_dynamic_execution{,_iter2}.py`、`v5_execution_impact.py` | 执行/组合 | 6 schedule | 3规模×5时点×买卖；14盘口日 | 3预注册 + 3事后机制迭代 | **2k/1秒通过**:10k IS改善−$0.00866/股且P95下降；映射v5 vs一次性 ΔSR +0.153 [0.118,0.194]，待shadow |
 | 22 | corrected/PIT v5 单一简化challenger(mean14+CLEAN) | `PROPOSAL_strategy_optimization_next.md`、`v5_simplified_challenger.py` | L2/组合 | 1 | — | 是(单候选,无2×2网格) | SR 2.204→2.093,Δ−0.111,虽MDD改善但不替换 |
-| | **合计** | | | **≈ 427** | | | |
+| 23 | **完整v5 signal→QQQ 0DTE执行替换**(EXACT/NOSTOP×ITM/ATM/OTM) | `PROPOSAL_0dte_v5_execution.md`、`option_v5_signal_study.py` | L2执行载体 | 6 | 1%风险归一化、相对同signal TQQQ、集中度 | 是(纠正落点后冻结) | 正向pilot:n=15,ITM70均+$565/中位+$497，优于同风险现货+$835/笔但CI跨0；只做≥200笔shadow |
+| | **合计** | | | **≈ 433** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
