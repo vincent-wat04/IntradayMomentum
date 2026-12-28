@@ -11,8 +11,8 @@ from sklearn.metrics import roc_auc_score
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE));sys.path.insert(0,str(HERE.parent))
 from etft.intraday.bars import load_bars
 TAB=HERE.parent/'outputs'/'tables'
-FEATS=['sigma14','ffa_rank','ffa_level','ffa_vs_sigma14','s3_entry','b30_n','r30_n','gap_n','lvix_z','dlvix','rvm_panic','rvm_ratio','dur_rate','k_side','sleeve_mult']
-SLOW=['sigma14','ffa_rank','ffa_level','ffa_vs_sigma14','lvix_z','dlvix','rvm_ratio']
+FEATS=['sigma14','ffa_rank','ffa_level','ffa_vs_sigma14','yz14','rvon14','har_rvon','yz_vs_c2c','rvon_vs_c2c','har_vs_c2c','s3_entry','b30_n','r30_n','gap_n','lvix_z','dlvix','rvm_panic','rvm_ratio','dur_rate','k_side','sleeve_mult']
+SLOW=['sigma14','ffa_rank','ffa_level','ffa_vs_sigma14','yz14','rvon14','har_rvon','yz_vs_c2c','rvon_vs_c2c','har_vs_c2c','lvix_z','dlvix','rvm_ratio']
 FAST=['s3_entry','b30_n','r30_n','gap_n','rvm_panic','dur_rate','k_side']
 def main():
  M=pd.read_csv(TAB/'v5_phase0_option_trade_manifest.csv',parse_dates=['day','entry_quote_time']);M=M.sort_values('entry_quote_time').drop_duplicates('day');O=pd.read_csv(TAB/'thetadata_v5_structure_trades_lag0m.csv',parse_dates=['day','entry']);O=O[O.strategy=='OTM30_NOSTOP'].drop_duplicates('day');D=O.merge(M,on=['day','side'],how='inner',suffixes=('_opt','_m'));b=load_bars('QQQ');rows=[]

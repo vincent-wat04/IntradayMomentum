@@ -83,6 +83,15 @@ FFA-P预测下一日QQQ Parkinson高低价振幅方差：
 
 fast family略有分类线索，但不稳定、不能排序实际收益，尚不足以做cheap filter。
 
+## 更完整波动估计器对期权是否有帮助
+
+将YZ14、RVON14、HAR-RVON及相对C2C14比值加入同一reverse-engineering：
+- 对**大方向位移**，HAR-RVON的描述差最大（+0.56sd，单变量AUC 0.66），RVON14/YZ14约+0.43sd/AUC 0.62；它们比sigma14更能描述大位移的高波动状态。
+- 对**top option P&L**，HAR-RVON只有+0.13sd/AUC 0.54；RVON/YZ约0.05sd/AUC 0.51，远弱于PPP k、RVM、b30/s3。
+- 加入这些模型后，slow family预测top option赢家的walk-forward AUC仅0.492，all family0.523；fast family仍最高0.572但年度不稳、连续P&L Spearman≈0。
+
+因此更好的total-vol estimator对识别大位移**有描述价值**，但没有转化成稳定的option cheapness/赢家预测。这与v5经济结果一致：HAR用于tail风险可能有帮助，用于sizing或期权方向筛选则没有证据。
+
 ## 结论
 1. sigma14-only MC确实设错；sigma14是风险刻度，不是剩余位移预测。
 2. FFA-P是daily range state，不是方向/option模型；低波MAE优势不等于能发现OTM便宜日。

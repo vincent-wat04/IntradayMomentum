@@ -10,6 +10,7 @@ import review_checks as RC
 import r2_rules_study as RR,sizing_sigma_feed as SF,sota_stack_study as S
 import noise_core_dd as NC,round3_common as C
 from quantkit.backtest.portfolio import build_v5
+from quantkit.stats.daily_vol_estimators import all_estimators
 from event_calendar import FOMC_DECISION
 TAB=HERE.parent/'outputs'/'tables'
 
@@ -43,6 +44,7 @@ def main():
     for c in E['X'].columns:
         if c not in T:T[c]=E['X'][c].reindex(T.day).to_numpy()
     ffap=SF.ffa_p_series().reindex(T.day);T['ffa_level']=ffap.to_numpy();T['ffa_vs_sigma14']=np.log((ffap.to_numpy()/100)/np.maximum(T.sigma14.to_numpy()**2,1e-12))
+    vv=all_estimators(E['b']).reindex(T.day);T['yz14']=vv.YZ14.to_numpy();T['rvon14']=vv.RVON14.to_numpy();T['har_rvon']=vv.HAR_RVON.to_numpy();T['yz_vs_c2c']=np.log(T.yz14/T.sigma14);T['rvon_vs_c2c']=np.log(T.rvon14/T.sigma14);T['har_vs_c2c']=np.log(T.har_rvon/T.sigma14)
     Tall=T.copy()
     # Theta Value supports 1-minute data from 2020. Retain only OOS/eligible dates for staged download.
     T=T[(T.day>='2021-01-01')&(T.day<='2026-10-01')].sort_values(['day','entry_quote_time']).reset_index(drop=True)
