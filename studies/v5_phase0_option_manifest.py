@@ -7,7 +7,7 @@ from pathlib import Path
 import pandas as pd,numpy as np
 HERE=Path(__file__).resolve().parent;sys.path[:0]=[str(HERE),str(HERE/'audit'),str(HERE.parent)]
 import review_checks as RC
-import r2_rules_study as RR
+import r2_rules_study as RR,sizing_sigma_feed as SF,sota_stack_study as S
 import noise_core_dd as NC,round3_common as C
 from quantkit.backtest.portfolio import build_v5
 from event_calendar import FOMC_DECISION
@@ -38,10 +38,11 @@ def main():
     raw_exit=pd.to_datetime(T.day.astype(str)+' '+T.exit_fill)+pd.Timedelta(minutes=1)
     T['option_exit_time']=raw_exit.where(T.exit_kind!='MOC',pd.to_datetime(T.day.astype(str)+' 15:50'))
     T['expiration']=T.day.dt.strftime('%Y-%m-%d');T['underlying']='QQQ';T['query_start']='09:55:00';T['query_end']='15:55:00';T['max_dte']=0;T['strike_range']=10
-    T['k_side']=np.where(T.side>0,kl.reindex(T.day).to_numpy(),ks.reindex(T.day).to_numpy());T['sleeve_mult']=sm.reindex(T.day).to_numpy();T['budget_base500k']=500000*.01*T['k_side']*T['sleeve_mult'];T['sigma14']=I['sd14'].reindex(T.day).to_numpy()
+    T['k_side']=np.where(T.side>0,kl.reindex(T.day).to_numpy(),ks.reindex(T.day).to_numpy());T['sleeve_mult']=sm.reindex(T.day).to_numpy();T['budget_base500k']=500000*.01*T['k_side']*T['sleeve_mult'];T['sigma14']=I['sd14'].reindex(T.day).to_numpy();T['sigma14_rank']=S.roll_rank(I['sd14']).reindex(T.day).to_numpy()
     _,s3,_=RR.band_multipliers(E['b']);T['s3_entry']=[float(s3.loc[d,t]) for d,t in zip(T.day,T.entry_decision)]
-    for c in ('b30_n','r30_n','dur_rate','ffa_rank'):
-        if c in E['X']:T[c]=E['X'][c].reindex(T.day).to_numpy()
+    for c in E['X'].columns:
+        if c not in T:T[c]=E['X'][c].reindex(T.day).to_numpy()
+    ffap=SF.ffa_p_series().reindex(T.day);T['ffa_level']=ffap.to_numpy();T['ffa_vs_sigma14']=np.log((ffap.to_numpy()/100)/np.maximum(T.sigma14.to_numpy()**2,1e-12))
     Tall=T.copy()
     # Theta Value supports 1-minute data from 2020. Retain only OOS/eligible dates for staged download.
     T=T[(T.day>='2021-01-01')&(T.day<='2026-10-01')].sort_values(['day','entry_quote_time']).reset_index(drop=True)

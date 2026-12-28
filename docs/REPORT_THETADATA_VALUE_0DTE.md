@@ -50,6 +50,10 @@ Theta 1分钟timestamp与2026-10-30 optrec 10秒quote交叉核对：10:00 Theta 
 
 结果：409个可评估OTM事件，edge Spearman −0.07；test top-edge return 0.093，bottom 0.156；edge>0组平均return −0.076，edge≤0组 +0.167。**MC1也不具备筛选能力。**
 
+## Reverse engineering更新
+
+`sigma14`只负责风险刻度，不是条件位移预测；此前sigma14-only MC模型设定不足。完整特征解剖见`REPORT_0DTE_WINNER_ANATOMY.md`：大方向位移日在已交易样本中反而有更高FFA level/sigma14/RVM state；大option赢家更明显的是PPP k、RVM ratio、b30_n、s3与gap。`low sigma14 + b30 expansion`全样本接近盈亏平衡，但dev严重为负、test正，不能成为规则。fast-state family预测top20 option赢家AUC约0.57，但年度不稳且对连续P&L Spearman≈0。
+
 ## 判定与下一步
 Theta Value已经足够把“期权是否可行”从猜测变成真实NBBO检验。当前证据不是“等大位移日就会覆盖亏损”，而是：
 1. v5方向edge很难在0DTE单腿/vertical上保留；
