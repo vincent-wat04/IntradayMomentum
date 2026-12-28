@@ -28,6 +28,7 @@
 | 21 | TQQQ child-order 动态执行(10/20秒→根因迭代1/2/5秒) | `PROPOSAL_dynamic_execution.md`、`hf_dynamic_execution{,_iter2}.py`、`v5_execution_impact.py` | 执行/组合 | 6 schedule | 3规模×5时点×买卖；14盘口日 | 3预注册 + 3事后机制迭代 | **2k/1秒通过**:10k IS改善−$0.00866/股且P95下降；映射v5 vs一次性 ΔSR +0.153 [0.118,0.194]，待shadow |
 | 22 | corrected/PIT v5 单一简化challenger(mean14+CLEAN) | `PROPOSAL_strategy_optimization_next.md`、`v5_simplified_challenger.py` | L2/组合 | 1 | — | 是(单候选,无2×2网格) | SR 2.204→2.093,Δ−0.111,虽MDD改善但不替换 |
 | 23 | **完整v5 signal→QQQ 0DTE执行替换**(EXACT/NOSTOP×ITM/ATM/OTM) | `PROPOSAL_0dte_v5_execution.md`、`option_v5_signal_study.py` | L2执行载体 | 6 | 1%风险归一化、相对同signal TQQQ、集中度 | 是(纠正落点后冻结) | 正向pilot:n=15,ITM70均+$565/中位+$497，优于同风险现货+$835/笔但CI跨0；只做≥200笔shadow |
-| | **合计** | | | **≈ 433** | | | |
+| 24 | corrected/PIT v5 30检查相位 + expanding phase选择/plateau/uniform | `PROPOSAL_spectral_phase_timing.md`、`v5_phase_rank_study.py` | L2时点/组合 | 33(30 offset+3政策) | 5频率phase-lock/coherence、真aggressor flow 26日 | 是(频率/政策冻结) | live phase0为30中第1(OOS SR2.366),但vs uniform CI跨0；walk-forward选相位仅2.057；谱phase不预测后续价格→不优化历史winner |
+| | **合计** | | | **≈ 466** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
