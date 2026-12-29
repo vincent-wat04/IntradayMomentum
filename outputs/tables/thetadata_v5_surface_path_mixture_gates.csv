@@ -1,0 +1,9 @@
+gate,criterion,value,requirement,passed,comparison
+A,surface_fit_rate,0.9969325153374233,>=0.80,True,
+A,max_accepted_constraint_violation,9.769962616701378e-15,<=1e-6,True,
+B,mc2_mean_crps,0.0048261501522240645,<=MC1,False,0.004800889527325826
+B,mc2_coverage80,0.8540372670807453,"[0.73,0.87]",True,
+B,mc2_coverage90,0.9006211180124224,"[0.84,0.96]",True,
+B,mc2_crossing_brier,0.22672057556017045,<=MC1,False,0.2241877039720416
+B,scoreable_theta_events,322.0,>=250,True,
+C,prior_gates,,A and B pass,False,

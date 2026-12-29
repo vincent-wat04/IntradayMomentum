@@ -25,7 +25,7 @@
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | total-vol估计器替换v5 Sleeve sizing/tail：YZ14、RVON14、HAR-RVON | `PROPOSAL_v5_vol_estimator.md`、`v5_vol_estimator_study.py` | L2风险/组合 | 9(3估计器×SIZE/TAIL/BOTH) | phase0次级、tail exit/MOC机制 | 是 | BOTH均不通过；HAR sizing/BOTH伤害凸性；HAR仅tail部署全日ΔSR+0.135 [−0.023,+0.309]，列forward采用候选 |
 | 20 | ThetaData Value历史0DTE：v5执行替换+两轮cheapness MC | `REPORT_THETADATA_VALUE_0DTE.md`、`thetadata_v5_*.py` | L2执行载体/组合 | 3结构+2 MC | 368日期/404 trades/约5.3m NBBO rows | 结构冻结；MC为根因迭代 | 修正exit-survivorship后ITM/OTM/vertical完整v5均显著变差；MC0/MC1不能识别cheap OTM→不接入、不shadow |
-| 21 | 0DTE无套利单期限切面 + continuous/jump path mixture（MC2） | `PREREG_0DTE_SURFACE_PATH_MIXTURE.md` | L2条件定价 | 1 MC | surface可行性、CRPS/coverage/crossing校准 | 是（结果脚本前提交） | 待运行；不得调delta/stop/exit或从诊断中挑规则 |
+| 21 | 0DTE无套利单期限切面 + continuous/jump path mixture（MC2） | `PREREG_0DTE_SURFACE_PATH_MIXTURE.md`、`REPORT_0DTE_SURFACE_PATH_MIXTURE.md` | L2条件定价 | 1 MC | surface可行性、CRPS/coverage/crossing校准 | 是（结果脚本前提交） | Gate A通过（325/326）；Gate B的CRPS/Brier均略差于MC1，Gate C按规则未评估；不调参、不接入 |
 | | **合计** | | | **≈ 420** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。

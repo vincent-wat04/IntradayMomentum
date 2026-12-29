@@ -1,0 +1,14 @@
+key,value
+prereg_sha256,fda9a145b58a6dc3f652445c3483ef690ca257a1c9f4abd94a31e1f199d4da93
+implementation_sha256,135046554249d3efea0fe6e6094485a9f501b73f35374497642143bc2eb40913
+surface_rmse_limit,1.5
+surface_violation_limit,1e-6
+ridge_alpha,10
+logistic_c,0.1
+jump_multiplier,3
+minimum_train,120
+minimum_each_state,20
+bridge_points,61
+bootstrap_repetitions,2000
+bootstrap_block,10
+bootstrap_seed,0

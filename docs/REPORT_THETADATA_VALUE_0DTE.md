@@ -50,6 +50,16 @@ Theta 1分钟timestamp与2026-10-30 optrec 10秒quote交叉核对：10:00 Theta 
 
 结果：409个可评估OTM事件，edge Spearman −0.07；test top-edge return 0.093，bottom 0.156；edge>0组平均return −0.076，edge≤0组 +0.167。**MC1也不具备筛选能力。**
 
+### MC2：无套利单期限切面 + continuous/jump path mixture
+方法先以commit `16e54d8`独立预注册，再运行结果；详见`REPORT_0DTE_SURFACE_PATH_MIXTURE.md`。
+
+- Q切面Gate A通过：325/326个事件验收，全部已接受切面满足价格界、斜率`[-1,0]`和凸性约束；归一化RMSE均值0.364。
+- P分布可评分322个事件；80%/90% coverage为85.4%/90.1%，但主Gate B失败：CRPS 0.004826略差于既有MC1的0.004801，strike-crossing Brier 0.22672也差于0.22419。
+- jump事件上MC2有改善，continuous事件上恶化；同时出现jump概率过高（46.9%预测 vs 20.8%标签率）与remaining-RV均值高35.2%。这些是校准偏差的关联诊断，不能单独归因给某个组件。
+- 按预注册顺序，Gate B失败后**没有评估cheapness ranking或完整组合**，也没有回头调整class weight、jump阈值、特征、delta或exit。
+
+因此无套利Q切面本身可用，但当前physical mixture没有超过更简单的MC1，不能产生期权交易规则。
+
 ## Reverse engineering更新
 
 `sigma14`只负责风险刻度，不是条件位移预测；此前sigma14-only MC模型设定不足。完整特征解剖见`REPORT_0DTE_WINNER_ANATOMY.md`：大方向位移日在已交易样本中反而有更高FFA level/sigma14/RVM state；大option赢家更明显的是PPP k、RVM ratio、b30_n、s3与gap。`low sigma14 + b30 expansion`全样本接近盈亏平衡，但dev严重为负、test正，不能成为规则。fast-state family预测top20 option赢家AUC约0.57，但年度不稳且对连续P&L Spearman≈0。
@@ -60,4 +70,4 @@ Theta Value已经足够把“期权是否可行”从猜测变成真实NBBO检�
 2. exit liquidity、theta和Moomoo non-US contract费用会吞掉大部分凸性；
 3. 两个预先简单的P-vs-Q模型都无法识别便宜OTM。
 
-因此：**不把0DTE接入v5，不开shadow期权实盘。** 后续如果继续，只能是新的、独立预注册的模型：无静态套利surface + path-dependent stochastic-vol/jump MC，先通过分布校准和cheapness ranking，再重新测试；不能继续调delta/stop/vertical来追历史结果。
+因此：**不把0DTE接入v5，不开shadow期权实盘。** MC2已经执行了此前要求的无套利surface + stochastic-vol/jump path方向：Q切面可行，但physical分布没有超过MC1。当前样本上停止调参；下一步只能保留surface作为定价基础设施，并等待新增forward事件，或在运行前另行登记具有完整嵌套校准的MC3。不得继续调delta、stop、vertical、jump阈值或class weight追历史结果。
