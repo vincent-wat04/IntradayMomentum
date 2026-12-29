@@ -71,7 +71,7 @@ def _tp_applies(tp_side, shares):
 
 
 def simulate(b, vm=1.0, lookback=14, target_vol=0.02, max_lev=4.0, sizing="voltarget",
-             half_spread=0.005, commission=0.0045, capital=1.0, checks=None,
+             half_spread=0.005, commission=0.0045, capital=1.0, sizing_sigma_override=None, tail_sigma_override=None, checks=None,
              stop="vwap", reentry="same_bar", cost_shares="leg_price",
              stop_long=None, stop_short=None, vm_long=None, vm_short=None,
              tail_k=0.5, giveback=0.5, tail_every_bar=False,
@@ -149,8 +149,10 @@ def simulate(b, vm=1.0, lookback=14, target_vol=0.02, max_lev=4.0, sizing="volta
     O, H, L, C, V = b.o, b.h, b.l, b.c, b.v
     sig = sigma_profile(C, b.day_open, lookback)
     vw = session_vwap(H, L, C, V)
-    sd = daily_sigma(b.day_close, b.prev_close_adj, lookback)
-    expo = (np.minimum(max_lev, target_vol / sd) if sizing == "voltarget"
+    sd0 = daily_sigma(b.day_close, b.prev_close_adj, lookback)
+    sd_size = pd.Series(sizing_sigma_override, index=b.days).reindex(b.days) if sizing_sigma_override is not None else sd0
+    sd_tail = pd.Series(tail_sigma_override, index=b.days).reindex(b.days) if tail_sigma_override is not None else sd0
+    expo = (np.minimum(max_lev, target_vol / sd_size) if sizing == "voltarget"
             else pd.Series(1.0, index=b.days))
     times = list(C.columns)
     hi_ref = np.maximum(b.day_open, b.prev_close_adj.fillna(b.day_open))
@@ -170,7 +172,7 @@ def simulate(b, vm=1.0, lookback=14, target_vol=0.02, max_lev=4.0, sizing="volta
             rets.append(0.0); continue
         last = int(np.where(valid)[0][-1])
         e = float(expo.loc[d]) if np.isfinite(expo.loc[d]) else np.nan
-        sd_d = float(sd.loc[d]) if np.isfinite(sd.loc[d]) else np.nan
+        sd_d = float(sd_tail.loc[d]) if np.isfinite(sd_tail.loc[d]) else np.nan
         ub = hi_ref.loc[d] * (1 + vm_l * s_row)      # 上轨用多头的 vm
         lb = lo_ref.loc[d] * (1 - vm_s * s_row)      # 下轨用空头的 vm
         if not np.isfinite(e) or not np.isfinite(s_row).any():
