@@ -22,14 +22,22 @@ def yz14(b,n=14):
 def rvon14(b,n=14):
     x=daily_components(b);return np.sqrt(x.total_var.rolling(n,min_periods=max(5,n//2)).mean().clip(lower=1e-12)).shift(1).rename('RVON14')
 
-def har_rvon(b,min_train=200,embargo=5):
-    x=daily_components(b);lv=np.log(x.total_var.clip(lower=1e-12));D=pd.DataFrame({'d':lv.shift(1),'w':lv.shift(1).rolling(5).mean(),'m':lv.shift(1).rolling(22).mean(),'y':lv},index=b.days);pred=pd.Series(np.nan,index=b.days)
+def _har_rvon_fit(b,min_train=200,embargo=5):
+    x=daily_components(b);lv=np.log(x.total_var.clip(lower=1e-12));D=pd.DataFrame({'d':lv.shift(1),'w':lv.shift(1).rolling(5).mean(),'m':lv.shift(1).rolling(22).mean(),'y':lv},index=b.days);pred=pd.Series(np.nan,index=b.days);rows=[]
     for yr in sorted(set(b.days.year)):
         tr=D[(D.index.year<yr)].dropna();te=D[D.index.year==yr].dropna(subset=['d','w','m'])
         if len(tr)<min_train:continue
         if embargo:tr=tr.iloc[:-embargo]
-        X=np.column_stack([np.ones(len(tr)),tr[['d','w','m']].to_numpy()]);beta=np.linalg.lstsq(X,tr.y.to_numpy(),rcond=None)[0];res=tr.y.to_numpy()-X@beta;Xt=np.column_stack([np.ones(len(te)),te[['d','w','m']].to_numpy()]);pred.loc[te.index]=Xt@beta+.5*np.var(res)
-    out=np.sqrt(np.exp(pred));fallback=rvon14(b);return out.fillna(fallback).rename('HAR_RVON')
+        X=np.column_stack([np.ones(len(tr)),tr[['d','w','m']].to_numpy()]);beta=np.linalg.lstsq(X,tr.y.to_numpy(),rcond=None)[0];res=tr.y.to_numpy()-X@beta;jensen=.5*np.var(res);Xt=np.column_stack([np.ones(len(te)),te[['d','w','m']].to_numpy()]);pred.loc[te.index]=Xt@beta+jensen
+        rows.append(dict(year=int(yr),intercept=float(beta[0]),d=float(beta[1]),w=float(beta[2]),m=float(beta[3]),jensen=float(jensen),n=int(len(tr)),last_train=str(tr.index[-1].date())))
+    return pred,pd.DataFrame(rows,columns=['year','intercept','d','w','m','jensen','n','last_train'])
+
+def har_rvon(b,min_train=200,embargo=5):
+    pred,_=_har_rvon_fit(b,min_train,embargo);out=np.sqrt(np.exp(pred));fallback=rvon14(b);return out.fillna(fallback).rename('HAR_RVON')
+
+def har_rvon_coefficients(b,min_train=200,embargo=5):
+    """Full-precision annual HAR vintages, including sample provenance."""
+    return _har_rvon_fit(b,min_train,embargo)[1]
 
 def all_estimators(b):
     return pd.concat([c2c14(b),yz14(b),rvon14(b),har_rvon(b)],axis=1)

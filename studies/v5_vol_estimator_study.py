@@ -10,7 +10,7 @@ HERE=Path(__file__).resolve().parent;sys.path[:0]=[str(HERE),str(HERE/'audit'),s
 import review_checks as RC,pr2_accounting_check as AC,r3_study as R3,sleeve_anatomy as SA,liquidity_inverse_study as LI,sota_unified_stack as SU,letf_posthoc as LP
 import unified_sizing_posthoc as P,noise_core_dd as NC,round3_common as C
 from event_calendar import FOMC_DECISION
-from quantkit.stats.daily_vol_estimators import all_estimators
+from quantkit.stats.daily_vol_estimators import all_estimators,har_rvon_coefficients
 from quantkit.backtest.portfolio import build_v5
 TAB=HERE.parent/'outputs'/'tables';DER=Path(os.environ.get('HF_DATA','/projects/sandbox/data_hf'))/'derived'
 def sr(x):x=np.asarray(x,float);return x.mean()/x.std(ddof=1)*np.sqrt(252)
@@ -42,7 +42,7 @@ def scale_ph(PH,ratio):
 def adjust_legs(PHb,PHf,E):
  days,b=E['days'],E['b'];fm=pd.Series(days.isin(pd.DatetimeIndex(FOMC_DECISION)),index=days);L=R3.legs_k(PHb,PHf,b,E['keep']);XLb,XSb=AC.exit_cost(PHb,days);XLf,XSf=AC.exit_cost(PHf,days);L['L2']=L['L2']-XLb.where(~fm,XLf)*E['keep'];L['S2']=L['S2']-XSb.where(~fm,XSf)*E['keep'];return L
 def main():
- E=RC.setup();days,I,om,b=E['days'],E['I'],E['om'],E['b'];o=om.to_numpy();dep=(days.year>=2021);dep_dev=(days.year>=2021)&(days.year<=2022);dep_test=(days.year>=2023);_,s3,_=__import__('r2_rules_study').band_multipliers(b);V=all_estimators(b).reindex(days);base_sig=V.C2C14;eb=np.minimum(4,.02/base_sig);ev0=I['e_vt'].reindex(days)
+ E=RC.setup();days,I,om,b=E['days'],E['I'],E['om'],E['b'];o=om.to_numpy();dep=(days.year>=2021);dep_dev=(days.year>=2021)&(days.year<=2022);dep_test=(days.year>=2023);_,s3,_=__import__('r2_rules_study').band_multipliers(b);V=all_estimators(b).reindex(days);TAB.mkdir(parents=True,exist_ok=True);har_rvon_coefficients(b).query('year >= 2021').to_csv(TAB/'har_rvon_coefficients.csv',index=False);base_sig=V.C2C14;eb=np.minimum(4,.02/base_sig);ev0=I['e_vt'].reindex(days)
  w=NC.core_weights(C.load_close('yahoo/QQQ.parquet'))[0]['base'].reindex(I['bh'].index).ffill().fillna(1.).reindex(days).fillna(1.).to_numpy();bh=I['bh'].to_numpy();scale=(b.day_close/LI.tqqq_traded_px(days))/3
  def phase0_port(PHb,PHf,ev,k):
   fm=pd.Series(days.isin(pd.DatetimeIndex(FOMC_DECISION)),index=days);pb={0:PHb[0]};pf={0:PHf[0]};Lb,Sb=SU.legs_from_PH(pb,days,scale);Lf,Sf=SU.legs_from_PH(pf,days,scale);L2=Lb.where(~fm,Lf)*E['keep'];S2=Sb.where(~fm,Sf)*E['keep'];cols=list(b.c.columns);ob=b.o.to_numpy();GLb,GSb=LP.G_series(pb,days,ob,cols,'15:40');GLf,GSf=LP.G_series(pf,days,ob,cols,'15:40');GL=GLb.where(~fm,GLf)*30;GS=GSb.where(~fm,GSf)*30;XLb,XSb=AC.exit_cost(pb,days);XLf,XSf=AC.exit_cost(pf,days);L2-=XLb.where(~fm,XLf)*30*E['keep'];S2-=XSb.where(~fm,XSf)*30*E['keep'];kl=k.kl.where(om,1.).fillna(1.);ks=k.ks.where(om,1.).fillna(1.);sl=kl*L2+ks*S2+I['ov']-(kl*GL+ks*GS)*E['keep'];p4=I['leg1']+sl;km=np.maximum(kl,ks).to_numpy();return build_v5(w,sl.to_numpy(),pd.Series(ev,index=days).fillna(0).to_numpy(),km,bh,p4.to_numpy(),rho=1.5,pit_cap=True)['port']
