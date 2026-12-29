@@ -1,0 +1,14 @@
+check,passed,detail
+oof_prediction_is_after_purged_training,True,each OOF prediction stores the 21-business-day embargo train end
+all_M0_M8_use_identical_oof_event_count,True,common OOF events=86
+block_bootstrap_resamples_daily_incremental_series,True,study computes top-quintile minus all-event return by trading_date before 10-day blocks
+mfe_mae_direction_is_explicit,True,long: MFE from high/MAE from low; short: MFE from low/MAE from high
+M0_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00117762; not a portfolio attribution"
+M1_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00360552; not a portfolio attribution"
+M2_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00137040; not a portfolio attribution"
+M3_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00284646; not a portfolio attribution"
+M4_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00312227; not a portfolio attribution"
+M5_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00162826; not a portfolio attribution"
+M6_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00173874; not a portfolio attribution"
+M7_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00089131; not a portfolio attribution"
+M8_top_quintile_attribution,True,"top events=17, all events=86; per-event PnL delta=-0.00202119; not a portfolio attribution"

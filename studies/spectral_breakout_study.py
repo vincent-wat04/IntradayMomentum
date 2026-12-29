@@ -208,6 +208,7 @@ def oof_models(frame, groups, target="r30m"):
                 probability = np.full(len(test), np.nan)
             rows.append(pd.DataFrame({
                 "event_id": test.event_id.to_numpy(), "model": name, "target": target, "test_year": year,
+                "train_end_exclusive": pd.Timestamp(f"{year}-01-01") - BDay(EMBARGO_DAYS),
                 "alpha": alpha, "prediction": ridge.predict(xtest),
                 "probability": probability,
             }))
@@ -292,7 +293,8 @@ def model_metrics(frame, predictions, target="r30m"):
             calibration_gap=data.probability.mean() - (data[target] > 0).mean(),
             incremental_return=incremental.mean(), incremental_sharpe=sharpe(incremental),
             incremental_sharpe_lo=sr_low, incremental_sharpe_hi=sr_high,
-            actual_pnl_attribution=top.actual_signal_pnl.sum() - data.actual_signal_pnl.sum() / 5.0,
+            legacy_actual_pnl_attribution=top.actual_signal_pnl.sum() - data.actual_signal_pnl.sum() / 5.0,
+            actual_pnl_per_event_delta=top.actual_signal_pnl.mean() - data.actual_signal_pnl.mean(),
         ))
     result = pd.DataFrame(rows)
     # Holm is the confirmed family-wise correction for M1--M8 model-score tests.

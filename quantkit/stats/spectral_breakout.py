@@ -203,11 +203,18 @@ def _entropy_from_sign(x):
 
 
 def signed_band_features(proxy, direction, bands=BANDS):
-    """Per-band directional flow metrics and across-band agreement for one proxy."""
+    """Legacy band-component statistics, not direct cumulative order-flow measures.
+
+    ``bandN_net_flow`` is the last fitted band-pass component value. The
+    persistence/autocorrelation/entropy fields describe component signs across
+    the window, so their names are retained only for frozen-output compatibility.
+    See docs/FEATURE_DEFINITIONS_spectral_breakout.md.
+    """
     x = _as_1d(proxy)
     outputs, current, energy = {}, [], []
     for number, band in enumerate(bands, start=1):
         component, band_energy = _band_projection(x, band)
+        # Compatibility names: ``net`` is the component endpoint, not a window sum.
         net = float(component[-1])
         gross = float(np.abs(component).sum())
         signs = np.sign(component)
