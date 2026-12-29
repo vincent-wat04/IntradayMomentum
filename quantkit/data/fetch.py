@@ -5,12 +5,13 @@
     fetch_cboe("VIX")             -> raw/cboe/VIX.parquet            close   (VIX, VIX9D, VXN, VVIX, ...)
     fetch_french("F-F_Momentum_Factor_daily") -> raw/french/*.zip + .csv
     fetch_squeezemetrics()        -> raw/squeeze_dix_gex.parquet     price dix gex
+    fetch_econ_calendar()        -> raw/econ_cal/ec.csv              public GitHub calendar, actual/forecast/previous
     fetch_moomoo_min1(["QQQ"], start, end)  -> raw/min1/QQQ.csv      needs a running moomoo OpenD (NOT exercised in the sandbox)
     update_all()                  refresh everything that has a public source
 
 Every writer is atomic (write temp file, then rename) and refuses to overwrite a file with a shorter history
 unless force=True, so a bad download cannot silently truncate the dataset.
-The econ calendar (raw/econ_cal/ec.csv) and the 1-minute bars have no public source here; see the guide.
+The 1-minute bars need moomoo OpenD; see the guide.
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ from quantkit import paths
 CBOE_URL = "https://cdn.cboe.com/api/global/us_indices/daily_prices/{sym}_History.csv"
 FRENCH_URL = "https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp/{name}_CSV.zip"
 SQUEEZE_URL = "https://squeezemetrics.com/monitor/static/DIX.csv"
+ECON_URL = "https://raw.githubusercontent.com/hervenishim/-forex-economic-calendar/main/economic_calendar_2015_2025.csv"
 UA = {"User-Agent": "Mozilla/5.0 (quantkit research; contact: repo owner)"}
 
 
@@ -108,6 +110,29 @@ def fetch_squeezemetrics(save: bool = True, force: bool = False) -> pd.DataFrame
     return out
 
 
+def fetch_econ_calendar(save: bool = True, force: bool = False) -> pd.DataFrame:
+    """Economic calendar (UTC): actual, forecast and previous values.
+
+    Source: hervenishim/-forex-economic-calendar, economic_calendar_2015_2025.csv.
+    The dataset ends in 2025; live use still needs a current consensus source.
+    """
+    out = pd.read_csv(io.BytesIO(_http_get(ECON_URL)))
+    required = {"datetime", "currency", "event", "impact", "actual", "forecast", "previous", "surprise"}
+    missing = required.difference(out.columns)
+    if missing:
+        raise RuntimeError(f"economic calendar missing columns: {sorted(missing)}")
+    if len(out) < 2500 or not {"cpi-yoy", "core-cpi-yoy"}.issubset(set(out["event"])):
+        raise RuntimeError("economic calendar failed row/event sanity checks")
+    if save:
+        p = paths.raw("econ_cal", "ec.csv")
+        if p.exists() and not force:
+            old_n = len(pd.read_csv(p))
+            if len(out) < old_n:
+                raise RuntimeError(f"ec.csv: new download has {len(out)} rows < existing {old_n}; pass force=True")
+        _atomic_write(p, lambda t: out.to_csv(t, index=False))
+    return out
+
+
 def fetch_moomoo_min1(symbols: list[str], start: str, end: str, host: str = "127.0.0.1", port: int = 11111, save: bool = True) -> dict[str, pd.DataFrame]:
     """Append 1-minute bars from a running moomoo OpenD (needs the `moomoo` package and history-kline quota).
 
@@ -146,7 +171,8 @@ def update_all(yahoo=("QQQ", "SPY", "MTUM", "^NDX", "^GSPC"), cboe=("VIX", "VIX9
     """Refresh every dataset that has a public source. Returns {name: 'ok' | error text}; one failure does not stop the rest."""
     status = {}
     jobs = [(f"yahoo:{t}", lambda t=t: fetch_yahoo(t)) for t in yahoo] + [(f"cboe:{s}", lambda s=s: fetch_cboe(s)) for s in cboe] + \
-           [(f"french:{n}", lambda n=n: fetch_french(n)) for n in french] + [("squeeze", fetch_squeezemetrics)]
+           [(f"french:{n}", lambda n=n: fetch_french(n)) for n in french] + \
+           [("squeeze", fetch_squeezemetrics), ("econ_calendar", fetch_econ_calendar)]
     for nm, fn in jobs:
         try:
             fn(); status[nm] = "ok"
