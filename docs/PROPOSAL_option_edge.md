@@ -1,5 +1,7 @@
 # 预注册草案:用波动率预测在 0DTE 期权上找 edge(文献综述 + 设计,未运行任何回测)
 
+> **2026-12 文献更正**：本文件引用的 Vilkov(2026)正净Sharpe数字已失效。作者在[公开 known-issues](https://github.com/vilkovgr/0dte-strategies/blob/main/KNOWN-ISSUES.md)披露 bid-ask 单位缩放错误：修正后所有测试结构均无 materially positive net Sharpe；conditional put-ratio 从 +0.93 变为 −0.75。相关代码路径还曾把short-day成本符号写反。下表原数字保留作审计，但不得再作为结构先验。网页内容为转述以遵守许可限制。
+
 2026-10-19。状态:**草案,待用户确认后冻结**。冻结之前不看任何期权数据的收益。
 数据:`optrec` 自 2026-10-19 起录制 SPY/QQQ 0DTE+1DTE 链(10 秒快照,只有买卖价/IV/Greeks,无逐笔)。
 

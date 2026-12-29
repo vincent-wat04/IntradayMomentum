@@ -24,6 +24,7 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | total-vol估计器替换v5 Sleeve sizing/tail：YZ14、RVON14、HAR-RVON | `PROPOSAL_v5_vol_estimator.md`、`v5_vol_estimator_study.py` | L2风险/组合 | 9(3估计器×SIZE/TAIL/BOTH) | phase0次级、tail exit/MOC机制 | 是 | BOTH均不通过；HAR sizing/BOTH伤害凸性；HAR仅tail部署全日ΔSR+0.135 [−0.023,+0.309]，列forward采用候选 |
-| | **合计** | | | **≈ 414** | | | |
+| 20 | ThetaData Value历史0DTE：v5执行替换+两轮cheapness MC | `REPORT_THETADATA_VALUE_0DTE.md`、`thetadata_v5_*.py` | L2执行载体/组合 | 3结构+2 MC | 368日期/404 trades/约5.3m NBBO rows | 结构冻结；MC为根因迭代 | 修正exit-survivorship后ITM/OTM/vertical完整v5均显著变差；MC0/MC1不能识别cheap OTM→不接入、不shadow |
+| | **合计** | | | **≈ 419** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
