@@ -24,6 +24,10 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | total-vol估计器替换v5 Sleeve sizing/tail：YZ14、RVON14、HAR-RVON | `PROPOSAL_v5_vol_estimator.md`、`v5_vol_estimator_study.py` | L2风险/组合 | 9(3估计器×SIZE/TAIL/BOTH) | phase0次级、tail exit/MOC机制 | 是 | BOTH均不通过；HAR sizing/BOTH伤害凸性；HAR仅tail部署全日ΔSR+0.135 [−0.023,+0.309]，列forward采用候选 |
-| | **合计** | | | **≈ 414** | | | |
+| 20 | ThetaData Value历史0DTE：v5执行替换+两轮cheapness MC | `REPORT_THETADATA_VALUE_0DTE.md`、`thetadata_v5_*.py` | L2执行载体/组合 | 3结构+2 MC | 368日期/404 trades/约5.3m NBBO rows | 结构冻结；MC为根因迭代 | 修正exit-survivorship后ITM/OTM/vertical完整v5均显著变差；MC0/MC1不能识别cheap OTM→不接入、不shadow |
+| 21 | 0DTE无套利单期限切面 + continuous/jump path mixture（MC2） | `PREREG_0DTE_SURFACE_PATH_MIXTURE.md`、`REPORT_0DTE_SURFACE_PATH_MIXTURE.md` | L2条件定价 | 1 MC | surface可行性、CRPS/coverage/crossing校准 | 是（结果脚本前提交） | Gate A通过（325/326）；Gate B的CRPS/Brier均略差于MC1，Gate C按规则未评估；不调参、不接入 |
+| 22 | 公开ORB 0DTE教程复现：60/30分钟信用价差、1%翼宽敏感性、触及短腿提前退出 | `REPORT_PUBLIC_ORB_0DTE.md` | L2执行载体 | 4 | 5分钟ATM教程的信号时点 | 60分钟0.30%翼为原文主规格；触及退出是看到结果后的一次机制迭代 | QQQ NBBO上全部为负或IBKR下约等于零；5分钟版本97.6%信号早于09:55无法成交；不接入 |
+| 23 | 公开0DTE结构承载v5噪声带突破：带外信用价差、ATM +100/−50 | `REPORT_V5_BREAKOUT_PUBLIC_OPTION_OVERLAY.md` | L2执行载体/组合 | 2 | 退出原因、逐年盈亏 | 是（结果前固定信号与结构） | 信用价差每年为负；ATM test美元期望为正但dev为负，完整v5 Sharpe 2.696→1.516，Δ−1.180且CI不含0；不接入 |
+| | **合计** | | | **≈ 426** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
