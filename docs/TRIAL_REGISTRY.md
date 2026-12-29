@@ -24,7 +24,8 @@
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
 | 19 | 谱成交量/量价/检查相位：30 offsets+walk-forward政策 | `PROPOSAL_spectral_{volume_noise,phase_timing}.md`、`v5_phase_rank_study.py` | L2时点/组合 | 33(30 offset+3政策) | 频率phase-lock/coherence、真aggressor flow | 是 | live phase0为30中第1但vs uniform CI跨0；walk-forward选相位更差；谱phase不稳定预测价格→不换相位 |
-| 20 | signed-flow谱方向连续性机制pilot | `PROPOSAL_spectral_directional_continuity.md`、`spectral_flow_continuity_pilot.py` | L2 entry机制 | 0 | 447 events/17日；day cluster/LOO | 是 | 30m正向机制线索但日级不显著；冻结定义等待≥150日，不改entry |
-| | **合计** | | | **≈ 438** | | | |
+| 20 | signed-flow谱方向连续性机制pilot | `PROPOSAL_spectral_directional_continuity.md`、`spectral_flow_continuity_pilot.py` | L2 entry机制 | 0 | 447 events/17日；day cluster/LOO | 是 | 已 supersede：5秒短窗 composite 不是论文谱分解，不能作为潜在机会或150日经济候选 |
+| 21 | v2多尺度谱/signed-volume actual-v5 events + H1/H2 direct band test | `PROPOSAL_spectral_breakout_v2.md`、`REPORT_spectral_breakout_v2.md` | L2 entry/组合 | 4（SP-MPF + 3个SV proxy） | M0–M8 OOF、HAC/day-cluster、Holm、day-block max-\|t\|诊断、feature/label/PIT诊断 | 是；H1/H2 direct test为用户要求的探索性偏离 | 所有机制模型失败；H1 ΔSR +0.002，H2 test均负；不接入 |
+| | **合计** | | | **≈ 442** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
