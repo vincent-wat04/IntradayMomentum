@@ -1,4 +1,8 @@
-# REPORT — 用论文的周期集合重算 continuation 的两个谱指标
+# WITHDRAWN — 不是 Wu、Zhang、Dai 论文的参数复现
+
+> **状态更正（2026-12-29）：** 本报告使用 1 秒、六个外部预设周期和 Bartlett 估计器，未使用论文的跨日平均 3 秒 profile、`q=100`、`n=500`、`λ_j=jπ/n` 与 `h=0…500` 余弦反变换。它不能作为论文方法或论文参数的证据，后续请使用 `PROPOSAL_PAPER_SPECTRAL_CONTINUITY_REDO.md` 及其对应重做报告。保留这里只为审计先前错误，不用于任何研究或部署决定。
+
+# 原始实验记录 — 用论文的周期集合重算 continuation 的两个谱指标
 
 同一批 17 日、447 个 v5 entry，不新选交易规则。旧分数来自 `spectral_flow_continuity_pilot.py`，新分数来自 `spectral_paper_rescore.py`。
 
