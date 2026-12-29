@@ -13,7 +13,7 @@ Value不适合秒级期权stop mark、超短执行、队列或微观盘口。若
 - Theta minute timestamps与2026-10-30 optrec 10秒quote抽样交叉检查，价格量级/时间一致；不要求逐笔一致。
 
 ## 历史回测结果
-完整结果见 `REPORT_THETADATA_VALUE_0DTE.md` 和 `REPORT_0DTE_SURFACE_PATH_MIXTURE.md`。关键结论：修正exit quote survivorship bias、按非美Moomoo期权费率后，ITM70 EXACT、OTM30 NOSTOP、60/25 debit vertical均使完整v5显著变差；简单sigma-vs-straddle和state-conditional Ridge empirical MC都不能识别便宜OTM。预注册MC2的无套利Q切面325/326通过，但continuous/jump physical mixture的CRPS和strike-crossing Brier均略差于MC1，因此按gate没有进行cheapness ranking。当前不接入v5、不做期权shadow。
+完整结果见 `REPORT_THETADATA_VALUE_0DTE.md`、`REPORT_0DTE_SURFACE_PATH_MIXTURE.md` 和 `REPORT_PUBLIC_ORB_0DTE.md`。除既有 v5 期权替换和 MC2 失败外，Option Alpha 公开的开盘区间信用价差按 QQQ NBBO 复现后同样为负；5 分钟买入 ATM 的教程有 97.6% 的信号早于缓存报价起点，Concretum 的期权结构未公开。
 
 ## 若未来重启期权线
 无套利单期限切面可保留为定价基础设施。physical模型只能等新增forward事件，或先登记完整嵌套校准的MC3；当前样本禁止调整class weight、jump阈值、特征、delta、stop或vertical追结果。
