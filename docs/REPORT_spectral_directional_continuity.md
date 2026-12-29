@@ -1,5 +1,9 @@
 # REPORT — 谱方向订单连续性：v5 entry机制pilot
 
+## 状态更正（2026-12-29）
+
+本报告中的 5 秒 `60/180/300` 秒短窗 FFT 不是 Wu、Zhang、Dai 的跨日 3 秒 volume-spectrum 分解。它发现的30分钟关系不再作为论文支持的潜在机会。按论文参数的因果重做见 `REPORT_PAPER_SPECTRAL_CONTINUITY_REDO.md`：paper energy 和纯周期 signed-flow phase 连下一60秒真实 flow 的机制检验都没有通过，且只有10个独立完整日。因此本分数冻结为历史探索记录，不进入150日后的经济检验，除非另行预注册一个新的 signed-flow 模型。
+
 ## 问题
 unsigned volume spectral peak无法区分机械TWAP/VWAP与方向性母单。本pilot只在已有v5 entry后问：真实BUY−SELL订单流是否显示下一段仍会同向释放，从而使breakout后30分钟更可能延续？
 

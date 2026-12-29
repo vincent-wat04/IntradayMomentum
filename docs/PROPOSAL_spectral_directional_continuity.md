@@ -1,6 +1,6 @@
 # PROPOSAL — 谱分解后的方向性订单连续性，能否改善 v5 entry timing
 
-状态：机制pilot，非上线候选。脚本 `studies/spectral_flow_continuity_pilot.py`。
+状态：**已被论文参数重做取代（不再是上线候选）**。原脚本 `studies/spectral_flow_continuity_pilot.py` 仍保留作审计。该脚本的5秒短窗FFT不是 Wu、Zhang、Dai 的跨日3秒谱分解；新的冻结研究见 `PROPOSAL_PAPER_SPECTRAL_CONTINUITY_REDO.md`。
 
 ## 与此前谱研究的区别
 此前检验的是 unsigned volume spectral peak 与volume forecast/价格延续，失败不代表“有方向的母单连续性”不存在。真正要问的是：在一个已由v5 noise-band/s3产生的方向entry之前，真实BUY−SELL aggressor flow是否显示一个仍会延续的周期相位？
