@@ -1,0 +1,9 @@
+{
+  "generated_at": "2026-12-30T10:12:29.301377+00:00",
+  "fresh_run": true,
+  "resolved_etft_data": "/projects/sandbox/data",
+  "output_file": "/projects/sandbox/research/IntradayMomentum-crossmarket/outputs/tables/tearsheet_v5_periods.csv",
+  "manifest_file": "/projects/sandbox/research/IntradayMomentum-crossmarket/data/MANIFEST_sandbox_2026-10.md5",
+  "manifest_matches": 6,
+  "manifest_total": 14
+}

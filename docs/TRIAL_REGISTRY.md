@@ -23,6 +23,10 @@
 | 16 | 研究链复盘检查(R2 禁运 3、R3a 简化跳过 4、R3b dur_rate 2、R3d k≡1 1) | `REVIEW_2026-10.md`、`studies/audit/review_checks.py` | L2 | 10 | R1/R4/R5 诊断(PSI 8、归因 2、单调性 8) | 是(判据写在脚本头) | 无新增策略;仅诊断 |
 | 17 | Noise Band 验证(PR #2,另一个 agent):q60-L60、q60-L60×s3、paper mean14 三个候选 vs current;外部 SPY 与 canonical QQQ 各一遍 | `PROPOSAL_noise_band_validation.md`、`REVIEW_2026-10.md` §8 | L2 入场 | 6(QQQ 3 + SPY 3)| 覆盖率 16、延续 48、增量回归 48 | 是(PR 文件头) | 无升级 |
 | 18 | PR #2 记账问题量化(A 成本、B PIT 买力缩放、A+B) | `studies/audit/pr2_accounting_check.py` | 组合 | 3 | — | 是(脚本头) | v5 −0.03,区间含 0 |
-| | **合计** | | | **≈ 405** | | | |
+| 19 | QQQ/TQQQ 高频 lead-lag：事件级 Hawkes 与执行变现 | PR #8、`PROPOSAL_tqqq_leadlag_exec.md` | L2/HF机制 | 0 | 18日事件/Hawkes/执行诊断 | 是 | QQQ领先TQQQ为E1机制；不可交易、family correction后无信息 alpha |
+| 20 | SOTA 线性 PPP 全因子评估 | PR #12、`PROPOSAL_sota_ppp_factors.md` | PPP | 32 | realized vol、fragility、coupling、lead-lag、flow、system diagnostics | 是 | corrected v5无配置通过；beta_gap v5 −0.011 |
+| 21 | 谱 activity/signed-volume actual-v5 events + direct band test | PR #16、`RETROSPECTIVE_spectral_breakout_v2.md` | L2 entry/组合 | 4 | M0–M8、PIT、coverage、metric audit | 是；H1/H2 direct test为用户要求探索性偏离 | OHLCV track closed：H1 ΔSR +0.002，H2 test均负 |
+| 22 | NQ–QQQ–TQQQ cross-market PPP Phase 0 | `REVIEW_nq_qqq_tqqq_cross_market.md`、`PROPOSAL_nq_qqq_tqqq_cross_market_ppp.md` | PPP data/method | 0 | baseline reproduction、data availability、existing-factor audit | 是（proposal，未运行） | NQ/MNQ历史数据、roll与timestamp契约缺失；未构造或测试新因子 |
+| | **合计** | | | **≈ 442** | | | |
 
 注意:合计是下界(早期轮次的"≥150"本身就是下界,参数网格内部的每个点没有单独计数)。
