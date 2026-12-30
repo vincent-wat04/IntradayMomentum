@@ -96,7 +96,7 @@ audit 会重算上述关系，并要求 `|adjusted_gap_bps| <= max_roll_gap_bps`
 
 ## 3. ETF per-market timestamp gate
 
-QQQ 与 TQQQ 只要用于 cross-market price discovery、volatility transmission 或 flow，均需独立 manifest entry。现有 `time_key` 裸字符串不是已经验证的 exchange timestamp。
+QQQ 与 TQQQ 只要用于 cross-market price discovery、volatility transmission 或 flow，均需独立 manifest entry。现有 `raw/min1/{QQQ,TQQQ}.csv` 的来源并非未知：项目的 `quantkit.data.fetch.fetch_moomoo_min1()` 以 Moomoo OpenD `request_history_kline(..., K_1M, autype=NONE)` 写入；`time_key` 是**美东时间的 bar-end label**，例如 `10:00` 覆盖 09:59–10:00，close 后才可用。它足以记录 ETF 分钟 bar 的可用性，但不能单独证明 CME NQ 与 Nasdaq ETF 的 pairwise offset、共同 session completeness 或 tick/book 的 exchange-time alignment，故仍需本节 manifest 与逐 session audit。
 
 ```json
 {

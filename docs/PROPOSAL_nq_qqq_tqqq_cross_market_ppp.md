@@ -30,12 +30,12 @@
 | Market / use | Required fields |
 |---|---|
 | NQ minute history | contract symbol、exchange timestamp、OHLCV、session flag、expiry / roll metadata、由 CME/vendor calendar 展开的完整 expected-minute grid；每个 active interval 的 raw bars 必须与 grid 相等。 |
-| QQQ/TQQQ minute history | factor 实际使用的 price file 必须包含 exchange timestamp or documented source-clock semantics、finite close、session flag，并与其 per-session clock audit 绑定；不得混用 receive time 或独立 timestamp sidecar。 |
+| QQQ/TQQQ minute history | 现有 long history 的来源已知：Moomoo OpenD `K_1M`、`AuType.NONE`；`time_key` 是美东 bar-end label，10:00 bar 覆盖 09:59–10:00。未来 factor 必须直接绑定该实际 price file、finite close、session flag 与 per-session audit；不得混用 receive time 或独立 timestamp sidecar。 |
 | NQ / QQQ / TQQQ trade-flow research | exchange timestamp、sequence、trade price、size、aggressor-side provenance、timezone |
 | NQ / QQQ / TQQQ quote/book research | bid/ask、midpoint、bid/ask size、quote sequence、depth levels、event type、timezone |
 | Synchronization audit | 每个市场的 timestamp origin、clock offset distribution、out-of-order rate、session overlap、missing intervals |
 
-现有 QQQ/TQQQ 的 long history 只有1分钟 OHLCV；有限 mdrec tick/book 的时间来源不能在未审计前当作与 futures 可同步的 exchange timestamp。因此 C2/C4 需要三市场都满足相应数据契约，不能只买 NQ 数据就开始。MNQ 可以作为 supplementary comparison；不得与 NQ order flow 混合或互相替代。
+现有 QQQ/TQQQ long history 是 Moomoo OpenD 以 `K_1M`、不复权 `AuType.NONE` 抓取的分钟 OHLCV；其 `time_key` 已知为美东 bar-end label。有限 mdrec tick/book 另有本机 `recv_ns`，且尚未与 NQ futures 建立共同 clock audit；不能把 receive timestamp 当成跨市场 exchange alignment。因此 C2/C4 仍需三市场满足相应数据契约，不能只买 NQ 数据就开始。MNQ 可以作为 supplementary comparison；不得与 NQ order flow 混合或互相替代。
 
 ### Roll / clock policy
 

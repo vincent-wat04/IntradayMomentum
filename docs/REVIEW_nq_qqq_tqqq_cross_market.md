@@ -49,10 +49,10 @@ PR #12 在 v3 和 corrected v5 linear PPP 上测试了 32 个冻结配置。无�
 
 `outputs/tables/cross_market_data_availability.csv` 显示：
 
-| Asset | historical minute OHLCV | contract metadata | exchange timestamp / bid-ask / depth / roll |
+| Asset | historical minute OHLCV | 已知分钟时间语义 | contract metadata / tick-book |
 |---|---|---|---|
-| QQQ | 有，2019起 | N/A | 仅有限 mdrec QQQ tick/book 日 |
-| TQQQ | 有，2019起 | N/A | 仅有限 mdrec TQQQ tick/book 日 |
+| QQQ | 有，2019起 | Moomoo OpenD `K_1M`，`time_key` 为美东 bar-end | ETF sync manifest 未建；仅有限 mdrec QQQ tick/book 日 |
+| TQQQ | 有，2019起 | Moomoo OpenD `K_1M`，`time_key` 为美东 bar-end | ETF sync manifest 未建；仅有限 mdrec TQQQ tick/book 日 |
 | NQ | **无** | **无** | **无** |
 | MNQ | **无** | **无** | **无** |
 
