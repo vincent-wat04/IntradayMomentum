@@ -1,0 +1,4 @@
+configuration,period,reference_sharpe,reproduced_sharpe,difference,tolerance,reproduction_passed,manifest_passed,fresh_run,overall_gate_passed
+① v5,全 19-26,2.26,2.2382245225118096,-0.021775477488190198,0.03,True,False,True,False
+① v5,dev 19-22,1.706,1.7042045946447448,-0.0017954053552551308,0.03,True,False,True,False
+① v5,test 23-26,2.877,2.8329208966036505,-0.04407910339634924,0.03,False,False,True,False
